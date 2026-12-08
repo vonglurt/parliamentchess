@@ -1,0 +1,2241 @@
+[
+ {
+  "after": "adds one office, the crown, which passes by vote",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Chess with one elected office",
+    "caption": "Parliament Chess keeps every FIDE move and adds one office, the crown; 1,400 self-play games left the game's shape intact.",
+    "panels": [
+     {
+      "icon": "chess",
+      "label": "Every FIDE move"
+     },
+     {
+      "icon": "crown",
+      "label": "One office: the crown"
+     },
+     {
+      "icon": "dice",
+      "label": "1,400 self-play games"
+     },
+     {
+      "icon": "check",
+      "label": "Its shape intact"
+     }
+    ],
+    "kicker": "Abstract · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "A player files a Writ, which costs the turn.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A Writ, then a vote",
+    "caption": "A Writ costs the turn; the side's own pieces vote by king-step proximity, and a dethroned King becomes a Pretender pawn.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "A Writ costs the turn"
+     },
+     {
+      "icon": "people",
+      "label": "Own pieces vote"
+     },
+     {
+      "icon": "scale",
+      "label": "Two chambers decide"
+     },
+     {
+      "icon": "chess",
+      "label": "Old King: a Pretender"
+     }
+    ],
+    "kicker": "Abstract · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "We built the game in PHP 8: a rules engine verified by perft",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What was built, and two negatives",
+    "caption": "Built in PHP 8: an engine checked by perft, a server, a search AI and a net; two results are negative.",
+    "panels": [
+     {
+      "icon": "code",
+      "label": "Engine checked by perft"
+     },
+     {
+      "icon": "network",
+      "label": "Two-browser server"
+     },
+     {
+      "icon": "brain",
+      "label": "A search and a net"
+     },
+     {
+      "icon": "cross",
+      "label": "Two negative results"
+     }
+    ],
+    "kicker": "Abstract · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "Your parliament is your own pieces, minus the King",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Your own pieces vote",
+    "caption": "Your parliament is your own pieces, minus the King and the Candidate; the opponent never votes in it.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "Your own pieces"
+     },
+     {
+      "icon": "crown",
+      "label": "Not the King"
+     },
+     {
+      "icon": "chess",
+      "label": "Not the Candidate"
+     },
+     {
+      "icon": "cross",
+      "label": "Opponent: no vote"
+     }
+    ],
+    "kicker": "Report I.D · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "**Coronation:** the Candidate becomes King",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The four results of a count",
+    "caption": "The four results: a Coronation, a Contested Coronation that gives the opponent a Writ, a Royal Swap of squares, or a Defeat.",
+    "panels": [
+     {
+      "icon": "crown",
+      "label": "Coronation"
+     },
+     {
+      "icon": "scale",
+      "label": "Contested: +1 Writ"
+     },
+     {
+      "icon": "loop",
+      "label": "Royal Swap"
+     },
+     {
+      "icon": "shield",
+      "label": "Defeat: nothing"
+     }
+    ],
+    "kicker": "Report I.E · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "A result that would leave the new King in check",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The ballot is never a weapon",
+    "caption": "A result that leaves the new King in check, or gives check, is void and a Defeat; when the crown moves, castling rights go.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "Leaves its King in check"
+     },
+     {
+      "icon": "cross",
+      "label": "Gives the enemy check"
+     },
+     {
+      "icon": "shield",
+      "label": "Void: a Defeat"
+     },
+     {
+      "icon": "lock",
+      "label": "Crown moved: no castling"
+     }
+    ],
+    "kicker": "Report I.E · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "In self-play, pawns are the usual Candidates",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Pawns stand for the crown",
+    "caption": "Pawns are the usual Candidates because crowning one costs no material: 877 of 934 Populist counts named a pawn.",
+    "panels": [
+     {
+      "icon": "chess",
+      "label": "Pawns: usual Candidates"
+     },
+     {
+      "icon": "box",
+      "label": "No material lost"
+     },
+     {
+      "icon": "check",
+      "label": "877 of 934 counts"
+     },
+     {
+      "icon": "clock",
+      "label": "Writs come late"
+     }
+    ],
+    "kicker": "Report III.D · the big picture"
+   },
+   {
+    "kind": "bars",
+    "title": "Median first Writ, by style",
+    "caption": "Writs come late: the median first Writ came at ply 64, move 32, for Populists and at ply 80 for Whigs.",
+    "unit": "ply",
+    "bars": [
+     {
+      "label": "Populists",
+      "value": 64,
+      "note": "move 32"
+     },
+     {
+      "label": "Whigs",
+      "value": 80
+     }
+    ],
+    "kicker": "Report III.D · test data"
+   }
+  ]
+ },
+ {
+  "after": "1. g3 b5 2. e3 Bb7 3. Nf3 b4",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Black's game in four moves",
+    "caption": "Black files for d7 on move 19, is crowned after 20. e4, blocks a check with its Pretender, and mates on move 45.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "19...W@d7"
+     },
+     {
+      "icon": "crown",
+      "label": "20. e4: d7 crowned"
+     },
+     {
+      "icon": "chess",
+      "label": "24...e7: Pretender"
+     },
+     {
+      "icon": "trophy",
+      "label": "45...Qd2#"
+     }
+    ],
+    "kicker": "Playthrough B · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "Out of book it runs alpha-beta to 2 plies",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The search out of the book",
+    "caption": "Out of book: alpha-beta to 2 plies, a capture-only quiescence search, check extensions, and a pick within 12 centipawns.",
+    "panels": [
+     {
+      "icon": "search",
+      "label": "Alpha-beta, 2 plies"
+     },
+     {
+      "icon": "target",
+      "label": "Captures until quiet"
+     },
+     {
+      "icon": "flag",
+      "label": "Check extensions"
+     },
+     {
+      "icon": "dice",
+      "label": "Within 12 cp"
+     }
+    ],
+    "kicker": "Report V.A · the big picture"
+   },
+   {
+    "kind": "bars",
+    "title": "Nodes per middlegame move",
+    "caption": "Nodes per middlegame move: about 500 at Easy, 6,800 at Medium and 82,500 at Hard.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Easy, 1 ply",
+      "value": 500,
+      "note": "about 16 ms"
+     },
+     {
+      "label": "Medium, 2 plies",
+      "value": 6800,
+      "note": "47 to 67 ms"
+     },
+     {
+      "label": "Hard, 3 plies",
+      "value": 82500,
+      "note": "0.6 to 0.8 s"
+     }
+    ],
+    "kicker": "Report V.A · test data"
+   }
+  ]
+ },
+ {
+  "after": "Styles set the politics.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Three political styles",
+    "caption": "Styles set the politics: a Whig files when it pays, a Monarchist never files, and a Populist values Writs less and crowns more.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "Whig: files if it pays"
+     },
+     {
+      "icon": "lock",
+      "label": "Monarchist: never"
+     },
+     {
+      "icon": "people",
+      "label": "Populist: crowns valued"
+     },
+     {
+      "icon": "trophy",
+      "label": "Hard beat Medium twice"
+     }
+    ],
+    "kicker": "Report V.A · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "The first version guessed a pending count's value at 80%",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Three bugs, all fixed",
+    "caption": "Testing found three bugs: a guessed count that cost 211 centipawns, bounds read as exact scores, and a slower mate picked.",
+    "panels": [
+     {
+      "icon": "bug",
+      "label": "Guess cost 211 cp"
+     },
+     {
+      "icon": "bug",
+      "label": "Bounds read as exact"
+     },
+     {
+      "icon": "bug",
+      "label": "A slower mate picked"
+     },
+     {
+      "icon": "check",
+      "label": "All three fixed"
+     }
+    ],
+    "kicker": "Report V.B · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "On 141 held-out games the net's error fell to 0.290",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Held-out error",
+    "caption": "On 141 held-out games the net's error was 0.290, against 0.302 for material alone.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "The net",
+      "value": 0.29
+     },
+     {
+      "label": "Material alone",
+      "value": 0.302
+     }
+    ],
+    "kicker": "Report V.C · test data"
+   },
+   {
+    "kind": "bars",
+    "title": "Picked the eventual winner",
+    "caption": "The net picked the eventual winner 82.4% of the time, material alone 81.9%; training error fell three times further.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "The net",
+      "value": 82.4
+     },
+     {
+      "label": "Material alone",
+      "value": 81.9
+     }
+    ],
+    "kicker": "Report V.C · test data"
+   }
+  ]
+ },
+ {
+  "after": "No. The 35% blend is clearly weaker",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Not yet in play",
+    "caption": "The pipeline works, but the first net needs more varied data, regularization and deeper targets; the players keep the hand evaluation.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "35%: clearly weaker"
+     },
+     {
+      "icon": "scale",
+      "label": "15%: no better"
+     },
+     {
+      "icon": "list",
+      "label": "More data needed"
+     },
+     {
+      "icon": "check",
+      "label": "Hand evaluation ships"
+     }
+    ],
+    "kicker": "Report V.D · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "Each job plays 4 games with colors alternating",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "White's score in each run",
+    "caption": "Each job plays 4 games, colors alternating: White scored 0.471 to 0.555 in the five runs.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "A, elections off",
+      "value": 0.476
+     },
+     {
+      "label": "B, Whig vs Whig",
+      "value": 0.5
+     },
+     {
+      "label": "C, Populist vs Monarchist",
+      "value": 0.555
+     },
+     {
+      "label": "D, Populist vs Populist",
+      "value": 0.471
+     },
+     {
+      "label": "E, Regency",
+      "value": 0.515
+     }
+    ],
+    "note": "0.5 is an even score for White.",
+    "kicker": "Report VI.C · test data"
+   }
+  ]
+ },
+ {
+  "after": "The Populist scored 0.485 against the Monarchist",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Populist against Monarchist",
+    "caption": "The Populist scored 0.485 against the Monarchist, with a 95% interval of 0.394 to 0.576: more elections did not win more.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Populist's score",
+      "value": 0.485,
+      "note": "95%: 0.394 to 0.576"
+     },
+     {
+      "label": "Even",
+      "value": 0.5
+     }
+    ],
+    "kicker": "Report VI.C · test data"
+   }
+  ]
+ },
+ {
+  "after": "1. Title, and the question: what if the King were an office?",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The film, scene by scene",
+    "caption": "The film's scenes: the question, the districts, the weights, the count that crowns the d3 pawn, the Ledger and the evidence.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "King as an office?"
+     },
+     {
+      "icon": "map",
+      "label": "King-step districts"
+     },
+     {
+      "icon": "crown",
+      "label": "The count crowns d3"
+     },
+     {
+      "icon": "chart",
+      "label": "Intervals overlap"
+     }
+    ],
+    "kicker": "Report VII.A · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "Each ply costs 5 to 8 times the last",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Time per position, by depth",
+    "caption": "Measured on 60 census positions: 5.6 milliseconds a position at 1 ply, 28 at 2, 176 at 3 and 761 at 4.",
+    "unit": "ms",
+    "bars": [
+     {
+      "label": "1 ply",
+      "value": 5.6
+     },
+     {
+      "label": "2 plies",
+      "value": 28
+     },
+     {
+      "label": "3 plies",
+      "value": 176
+     },
+     {
+      "label": "4 plies",
+      "value": 761
+     }
+    ],
+    "kicker": "Report VIII.A · test data"
+   },
+   {
+    "kind": "story",
+    "title": "Depth paid once, offline",
+    "caption": "So depth is paid for once, offline: a teacher searches one ply deeper than the player, and a student net learns its judgment.",
+    "panels": [
+     {
+      "icon": "search",
+      "label": "Teacher: one ply deeper"
+     },
+     {
+      "icon": "clock",
+      "label": "Paid once, offline"
+     },
+     {
+      "icon": "brain",
+      "label": "A student net learns"
+     },
+     {
+      "icon": "check",
+      "label": "Its judgment, kept"
+     }
+    ],
+    "kicker": "Report VIII.A · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "Wall clock was 32 minutes.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Generation 1's verdict",
+    "caption": "Generation 1 took 32 minutes and scored 0.035; its policy cut the depth-3 tree by 9% but cost more than it saved.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "32 minutes"
+     },
+     {
+      "icon": "cross",
+      "label": "Scored 0.035"
+     },
+     {
+      "icon": "search",
+      "label": "Tree cut by 9%"
+     },
+     {
+      "icon": "scale",
+      "label": "Cost more than saved"
+     }
+    ],
+    "kicker": "Report VIII.D · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "Every change was tested before it reached the fleet",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Each change, checked",
+    "caption": "Each change was checked: the gate, a generation 0 that is the program, growth that keeps the function, and cookies for sound Writs.",
+    "panels": [
+     {
+      "icon": "crown",
+      "label": "Gate: win and govern"
+     },
+     {
+      "icon": "code",
+      "label": "Gen 0: the program"
+     },
+     {
+      "icon": "arrow",
+      "label": "Growth: same function"
+     },
+     {
+      "icon": "star",
+      "label": "Cookies: sound Writs"
+     }
+    ],
+    "kicker": "Report X.A · the big picture"
+   },
+   {
+    "kind": "bars",
+    "title": "Sound Writs in a test set",
+    "caption": "Labels now flag moves: of 1,588 Writs in a test set, 441, or 28%, were sound and earn a cookie.",
+    "unit": "Writs",
+    "bars": [
+     {
+      "label": "All Writs",
+      "value": 1588
+     },
+     {
+      "label": "Sound Writs",
+      "value": 441,
+      "note": "28%"
+     }
+    ],
+    "kicker": "Report X.A · test data"
+   }
+  ]
+ },
+ {
+  "after": "1. **Count first.** File only a Writ whose count already wins",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "When the crown moved",
+    "caption": "The crown moved after 78.6% of Writs whose count already won, 5.5% of the rest; 85.0% with the King calm, 51.3% under pressure.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Count already won",
+      "value": 78.6
+     },
+     {
+      "label": "Count not won",
+      "value": 5.5
+     },
+     {
+      "label": "No King square attacked",
+      "value": 85.0
+     },
+     {
+      "label": "3 or more attacked",
+      "value": 51.3
+     }
+    ],
+    "kicker": "Report X.C · test data"
+   },
+   {
+    "kind": "bars",
+    "title": "Crown early; distance barely matters",
+    "caption": "Moves 10 to 29 moved the crown 76% of the time, move 45 or later 59.5%; near and far Candidates did 71.9% and 67.6%.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Moves 10 to 29",
+      "value": 76
+     },
+     {
+      "label": "Move 45 or later",
+      "value": 59.5
+     },
+     {
+      "label": "Candidate 1 to 2 steps",
+      "value": 71.9
+     },
+     {
+      "label": "Candidate 5 to 7 steps",
+      "value": 67.6
+     }
+    ],
+    "kicker": "Report X.C · test data"
+   }
+  ]
+ },
+ {
+  "after": "Filers whose crown moved scored better in every band",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Level games: the filer's score",
+    "caption": "In level games, filers whose crown moved scored 0.497 against 0.394: an association, not a cause.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Crown moved",
+      "value": 0.497
+     },
+     {
+      "label": "Crown held",
+      "value": 0.394
+     }
+    ],
+    "kicker": "Report X.C · test data"
+   }
+  ]
+ },
+ {
+  "after": "**The judge is the gauntlet.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Four rules for rewards",
+    "caption": "The gauntlet judges; teacher scores are dense hints, the result enters at rho 0.1, and cookies stay small and shrink.",
+    "panels": [
+     {
+      "icon": "trophy",
+      "label": "Win and govern"
+     },
+     {
+      "icon": "list",
+      "label": "30 scores a position"
+     },
+     {
+      "icon": "target",
+      "label": "Result weighs 0.1"
+     },
+     {
+      "icon": "star",
+      "label": "Cookies shrink by 0.6"
+     }
+    ],
+    "kicker": "Report X.D · the big picture"
+   },
+   {
+    "kind": "bars",
+    "title": "Cookie sizes in g003",
+    "caption": "Cookies in g003: 30 centipawns for a sound Writ and 36 for a promotion, about a third of a pawn.",
+    "unit": "cp",
+    "bars": [
+     {
+      "label": "A sound Writ",
+      "value": 30
+     },
+     {
+      "label": "A promotion",
+      "value": 36
+     }
+    ],
+    "ref": {
+     "value": 100,
+     "label": "a pawn"
+    },
+    "kicker": "Report X.D · test data"
+   }
+  ]
+ },
+ {
+  "after": "it starts as the hand-written program, then learns only corrections",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Why this net is teachable",
+    "caption": "What makes the net teachable: it starts as the program, grows without forgetting, orders moves, and sees two plies ahead.",
+    "panels": [
+     {
+      "icon": "code",
+      "label": "Starts as the program"
+     },
+     {
+      "icon": "arrow",
+      "label": "Grows, never forgets"
+     },
+     {
+      "icon": "list",
+      "label": "Policy orders moves"
+     },
+     {
+      "icon": "eye",
+      "label": "Sees two plies ahead"
+     }
+    ],
+    "kicker": "Report X.E · the big picture"
+   },
+   {
+    "kind": "bars",
+    "title": "Labeling time on two lanes",
+    "caption": "Labeling on two saskatchewan lanes: about 20 minutes for 70,000 labels, 5 hours for a million, and 2 days for ten million.",
+    "unit": "h",
+    "bars": [
+     {
+      "label": "70,000 labels, g003",
+      "value": 0.33,
+      "note": "about 20 min"
+     },
+     {
+      "label": "1,000,000 labels",
+      "value": 5,
+      "note": "about 5 h"
+     },
+     {
+      "label": "10,000,000 labels",
+      "value": 48,
+      "note": "about 2 days"
+     }
+    ],
+    "kicker": "Report X.E · test data"
+   }
+  ]
+ },
+ {
+  "after": "The rates were measured today: 94,000 to 127,000",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The rates, measured",
+    "caption": "The rates: 94,000 to 127,000 labels a lane-hour at depth 3, and 8,300 position-epochs a second for training, limited by Python.",
+    "panels": [
+     {
+      "icon": "computer",
+      "label": "94,000 to 127,000 an hour"
+     },
+     {
+      "icon": "gpu",
+      "label": "8,300 a second"
+     },
+     {
+      "icon": "code",
+      "label": "Python builds batches"
+     },
+     {
+      "icon": "arrow",
+      "label": "Faster past a million"
+     }
+    ],
+    "kicker": "Report X.E · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "How many generations it takes is a forecast",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The score to be elected",
+    "caption": "The forecast: generation 1's residual net scored 0.450; to be elected over 100 games a net must score about 0.59.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Generation 1, residual",
+      "value": 0.45
+     },
+     {
+      "label": "Needed, 100 games",
+      "value": 0.59,
+      "note": "about 65 Elo better"
+     }
+    ],
+    "ref": {
+     "value": 0.5,
+     "label": "level"
+    },
+    "kicker": "Report X.E · test data"
+   }
+  ]
+ },
+ {
+  "after": "The game taught its own lesson.",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The College at the guide's count",
+    "caption": "The guide's count: Be6 made the b3 Bishop abstain, the College tied 5 to 5, and the Queen, nearer c1, broke the tie.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "For the Candidate, c1",
+      "value": 5
+     },
+     {
+      "label": "For the King, g1",
+      "value": 5
+     }
+    ],
+    "note": "The Queen, nearer c1, broke the tie as Speaker.",
+    "kicker": "Report X.F · test data"
+   }
+  ]
+ },
+ {
+  "after": "From 15:22 the fleet runs at full tilt",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Full tilt for this training",
+    "caption": "From 15:22 the hearth regulator's full mode resumed and woke machines, nasser and xinanjiang rejoined, and Parliament's jobs queued first.",
+    "panels": [
+     {
+      "icon": "flame",
+      "label": "Hearth: full mode"
+     },
+     {
+      "icon": "server",
+      "label": "Machines woken"
+     },
+     {
+      "icon": "plug",
+      "label": "nasser, xinanjiang back"
+     },
+     {
+      "icon": "queue",
+      "label": "Parliament first"
+     }
+    ],
+    "kicker": "Report X.G · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "- [ ] Generation 3: about 70,000 labels",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Open at Report Ten",
+    "caption": "Open: generation 3 with all the new parts, the cookies measured directly, training data packed on the GPU, and PHP needing root.",
+    "panels": [
+     {
+      "icon": "queue",
+      "label": "g003: 70,000 labels"
+     },
+     {
+      "icon": "scale",
+      "label": "Cookies measured"
+     },
+     {
+      "icon": "gpu",
+      "label": "Pre-pack on the GPU"
+     },
+     {
+      "icon": "lock",
+      "label": "PHP needs root"
+     }
+    ],
+    "kicker": "Report X.G · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "The GPU stage was 5% of the work",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Why the card sat idle",
+    "caption": "The GPU stage waited while labeling ran, and in training Python built every batch, so the card sat idle most of each epoch.",
+    "panels": [
+     {
+      "icon": "queue",
+      "label": "Waited 24 minutes"
+     },
+     {
+      "icon": "code",
+      "label": "Python built batches"
+     },
+     {
+      "icon": "gpu",
+      "label": "Card mostly idle"
+     },
+     {
+      "icon": "clock",
+      "label": "12-second epochs"
+     }
+    ],
+    "kicker": "Report XI.A · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "Where no promotion is possible, the losses equal",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The same results, packed",
+    "caption": "Where no promotion is possible the losses equal the old path's to six decimals: value error 0.308, sign accuracy 0.878.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Equal to 6 decimals"
+     },
+     {
+      "icon": "chart",
+      "label": "Value error 0.308"
+     },
+     {
+      "icon": "target",
+      "label": "Sign accuracy 0.878"
+     },
+     {
+      "icon": "search",
+      "label": "Two details"
+     }
+    ],
+    "kicker": "Report XI.B · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "- **Promotions share a policy slot.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two details that surfaced",
+    "caption": "A pawn's four promotions share one slot, now summed; and Triton cannot build on Pascal, so a multiply and a sum replace it.",
+    "panels": [
+     {
+      "icon": "chess",
+      "label": "Four promotions, one slot"
+     },
+     {
+      "icon": "check",
+      "label": "Packed path sums them"
+     },
+     {
+      "icon": "gpu",
+      "label": "Triton fails on Pascal"
+     },
+     {
+      "icon": "wrench",
+      "label": "Multiply and sum"
+     }
+    ],
+    "kicker": "Report XI.B · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "The wait is gone too.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Training beside crucible",
+    "caption": "From generation 4, training asks for the gpu capability and runs beside crucible on the same card: 5.2 minutes on calber.",
+    "panels": [
+     {
+      "icon": "gpu",
+      "label": "Asks for gpu"
+     },
+     {
+      "icon": "computer",
+      "label": "whitewolf, calber"
+     },
+     {
+      "icon": "people",
+      "label": "Beside crucible"
+     },
+     {
+      "icon": "clock",
+      "label": "g004: 5.2 minutes"
+     }
+    ],
+    "kicker": "Report XI.B · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "Parity is checked, not assumed.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Parity, checked",
+    "caption": "Parity is checked: rust_parity.php samples real positions and records PHP's answers, and pc-parity compares Rust's with them.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "Sample real positions"
+     },
+     {
+      "icon": "document",
+      "label": "Record PHP's answers"
+     },
+     {
+      "icon": "code",
+      "label": "pc-parity compares"
+     },
+     {
+      "icon": "check",
+      "label": "0 differences"
+     }
+    ],
+    "kicker": "Report XI.C · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "The rare rules are covered",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Rare rules among 855 positions",
+    "caption": "In the largest set, 855 positions: 32 with an election pending, 255 with a Pretender, 284 with a crowned piece.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Election pending",
+      "value": 32
+     },
+     {
+      "label": "Pretender pawn",
+      "value": 255
+     },
+     {
+      "label": "Crowned piece",
+      "value": 284
+     },
+     {
+      "label": "En passant square",
+      "value": 35
+     },
+     {
+      "label": "Promotion",
+      "value": 21
+     }
+    ],
+    "kicker": "Report XI.C · test data"
+   }
+  ]
+ },
+ {
+  "after": "The fleet figure was measured before the last two speed-ups",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "A deeper teacher, now affordable",
+    "caption": "A depth-4 teacher in Rust labels 9.9 positions a second on the Mac, twice PHP's depth-3 rate of 4.7.",
+    "unit": "labels/s",
+    "bars": [
+     {
+      "label": "PHP, depth 3, Mac",
+      "value": 4.7
+     },
+     {
+      "label": "Rust, depth 4, Mac",
+      "value": 9.9
+     }
+    ],
+    "kicker": "Report XI.D · test data"
+   }
+  ]
+ },
+ {
+  "after": "Generation 5 took 42 minutes from its first job",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "From first job to verdict",
+    "caption": "Generation 5 took 42 minutes from its first job to its verdict, against generation 3's 69.",
+    "unit": "min",
+    "bars": [
+     {
+      "label": "Generation 3",
+      "value": 69
+     },
+     {
+      "label": "Generation 5",
+      "value": 42
+     }
+    ],
+    "kicker": "Report XI.E · test data"
+   },
+   {
+    "kind": "bars",
+    "title": "Held-out value error, before and after",
+    "caption": "Generation 5's held-out value error fell from 0.321 to 0.165; generation 3's fell from 0.331 to 0.308.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "g003, before",
+      "value": 0.331
+     },
+     {
+      "label": "g003, after",
+      "value": 0.308
+     },
+     {
+      "label": "g005, before",
+      "value": 0.321
+     },
+     {
+      "label": "g005, after",
+      "value": 0.165
+     }
+    ],
+    "kicker": "Report XI.E · test data"
+   }
+  ]
+ },
+ {
+  "after": "Generation 5 is the first to label in Rust: 30 jobs",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The plan for Rust labels",
+    "caption": "The plan: a setup job builds pc-label on each lane, rehearsed on nasser; a generation should take about 25 minutes, not 69.",
+    "panels": [
+     {
+      "icon": "code",
+      "label": "Built on each lane"
+     },
+     {
+      "icon": "wrench",
+      "label": "Rehearsed on nasser"
+     },
+     {
+      "icon": "clock",
+      "label": "About 25 minutes"
+     },
+     {
+      "icon": "chart",
+      "label": "Gauntlet now largest"
+     }
+    ],
+    "kicker": "Report XI.E · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "- [ ] Generation 6: the first generation built on a champion",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Next after Report Eleven",
+    "caption": "Next: generation 6, built on a champion; gauntlets in Rust, the slowest stage now; and a depth-4 teacher.",
+    "panels": [
+     {
+      "icon": "crown",
+      "label": "g006: from a champion"
+     },
+     {
+      "icon": "code",
+      "label": "Gauntlets in Rust"
+     },
+     {
+      "icon": "search",
+      "label": "A depth-4 teacher"
+     }
+    ],
+    "kicker": "Report XI.E · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "The request was for a video demonstration, a lab write-up",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What was asked for",
+    "caption": "Asked for: a video, a write-up, how to play a neural net, and the input calculation matrix, in the game as it runs.",
+    "panels": [
+     {
+      "icon": "film",
+      "label": "A video"
+     },
+     {
+      "icon": "document",
+      "label": "A lab write-up"
+     },
+     {
+      "icon": "book",
+      "label": "How a net plays"
+     },
+     {
+      "icon": "net",
+      "label": "The calculation matrix"
+     }
+    ],
+    "kicker": "Report XII · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "The panel draws exactly the computation the server runs",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The champion, as played",
+    "caption": "The player is generation 5: a Medium search scoring leaves by hand evaluation plus the net, its moves in the policy's order.",
+    "panels": [
+     {
+      "icon": "crown",
+      "label": "Generation 5"
+     },
+     {
+      "icon": "search",
+      "label": "A Medium search"
+     },
+     {
+      "icon": "chart",
+      "label": "Hand eval plus net"
+     },
+     {
+      "icon": "list",
+      "label": "Policy orders moves"
+     }
+    ],
+    "kicker": "Report XII.A · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "1. **It sees.** The position becomes 1,203 switches.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Inside one look",
+    "caption": "Each lit switch adds its row into layer 1, a unit above zero fires, a softmax gives percentages, and the search's best is played.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Lit switches add rows"
+     },
+     {
+      "icon": "lightning",
+      "label": "Above zero fires"
+     },
+     {
+      "icon": "chart",
+      "label": "Softmax: percentages"
+     },
+     {
+      "icon": "search",
+      "label": "Search's best played"
+     }
+    ],
+    "kicker": "Report XII.B · the big picture"
+   },
+   {
+    "kind": "bars",
+    "title": "Inputs lit in a position",
+    "caption": "A typical position lights about 90 of the 1,203 switches, between 33 and 125 over eight measured games.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Fewest",
+      "value": 33
+     },
+     {
+      "label": "Typical",
+      "value": 90
+     },
+     {
+      "label": "Most",
+      "value": 125
+     }
+    ],
+    "kicker": "Report XII.B · test data"
+   }
+  ]
+ },
+ {
+  "after": "**Playing against it.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Playing against the net",
+    "caption": "In the lobby: Play the neural net, or Watch it think; a quiet plan of three moves or more is the best weapon.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "Play the neural net"
+     },
+     {
+      "icon": "eye",
+      "label": "Watch it think"
+     },
+     {
+      "icon": "target",
+      "label": "Plan three moves on"
+     },
+     {
+      "icon": "document",
+      "label": "File when rows dark"
+     }
+    ],
+    "kicker": "Report XII.B · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "**The lines.** A position has about",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Live connections and lines drawn",
+    "caption": "About 9,000 live connections into layer 1 and 3,800 into layer 2; the panel draws the strongest 260 and 180.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Live into layer 1",
+      "value": 9000
+     },
+     {
+      "label": "Live into layer 2",
+      "value": 3800
+     },
+     {
+      "label": "Drawn into layer 1",
+      "value": 260
+     },
+     {
+      "label": "Drawn into layer 2",
+      "value": 180
+     }
+    ],
+    "kicker": "Report XII.C · test data"
+   },
+   {
+    "kind": "story",
+    "title": "What a line means",
+    "caption": "A push on a move is measured against the average legal move; gold is positive, blue negative, and width follows the size.",
+    "panels": [
+     {
+      "icon": "star",
+      "label": "The strongest drawn"
+     },
+     {
+      "icon": "scale",
+      "label": "Against the average"
+     },
+     {
+      "icon": "eye",
+      "label": "Gold plus, blue minus"
+     },
+     {
+      "icon": "list",
+      "label": "Hover: four inputs"
+     }
+    ],
+    "kicker": "Report XII.C · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "**The animation.** When a net player's trace arrives",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "When each phase starts",
+    "caption": "The animation's phases start between 0 and 2,700 milliseconds, so the computation plays from left to right.",
+    "unit": "ms",
+    "bars": [
+     {
+      "label": "Inputs appear",
+      "value": 0
+     },
+     {
+      "label": "Lines to layer 1",
+      "value": 450
+     },
+     {
+      "label": "Layer 1 fills",
+      "value": 1000
+     },
+     {
+      "label": "Lines to layer 2",
+      "value": 1450
+     },
+     {
+      "label": "Layer 2 fills",
+      "value": 2000
+     },
+     {
+      "label": "Lines to outputs",
+      "value": 2300
+     },
+     {
+      "label": "Value and policy",
+      "value": 2650
+     },
+     {
+      "label": "Move outlined",
+      "value": 2700
+     }
+    ],
+    "kicker": "Report XII.C · test data"
+   }
+  ]
+ },
+ {
+  "after": "Between two bots the next move waits",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Pacing the bots",
+    "caption": "Between two bots the next move waits for the animation and 0.9 seconds more, and a pointer over the panel holds the game.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Wait for the animation"
+     },
+     {
+      "icon": "clock",
+      "label": "Then 0.9 s more"
+     },
+     {
+      "icon": "eye",
+      "label": "Pointer holds it"
+     },
+     {
+      "icon": "book",
+      "label": "Book moves traced"
+     }
+    ],
+    "kicker": "Report XII.C · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "**Safety.** A player's name came from the browser",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A name is not a path",
+    "caption": "A browser may ask only for a level, a style and a published net by name; a path is refused.",
+    "panels": [
+     {
+      "icon": "person",
+      "label": "Name from the browser"
+     },
+     {
+      "icon": "cross",
+      "label": "A path: refused"
+     },
+     {
+      "icon": "check",
+      "label": "Level, style, net"
+     },
+     {
+      "icon": "lock",
+      "label": "Two rule tests"
+     }
+    ],
+    "kicker": "Report XII.C · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "The trace costs a sixth of the search it explains",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "How often instinct and search agree",
+    "caption": "Over 415 moves the move played was the policy's favorite 14.0% of the time, in its top three 30.8%.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Played the favorite",
+      "value": 14.0
+     },
+     {
+      "label": "Played a top-three move",
+      "value": 30.8
+     },
+     {
+      "label": "Favorite was search's best",
+      "value": 15.2
+     }
+    ],
+    "kicker": "Report XII.D · test data"
+   },
+   {
+    "kind": "bars",
+    "title": "Median time per move",
+    "caption": "The trace costs a sixth of the search it explains: a median 29.2 milliseconds against 152.",
+    "unit": "ms",
+    "bars": [
+     {
+      "label": "The trace",
+      "value": 29.2
+     },
+     {
+      "label": "The search",
+      "value": 152
+     }
+    ],
+    "kicker": "Report XII.D · test data"
+   }
+  ]
+ },
+ {
+  "after": "Two recordings failed first, and both failures were bugs.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two failed recordings",
+    "caption": "The first recording attached its listener too late; the second stalled at move 6, so the client now asks again after 5 seconds.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "Listener attached late"
+     },
+     {
+      "icon": "clock",
+      "label": "Stalled at move 6"
+     },
+     {
+      "icon": "wrench",
+      "label": "Ask again after 5 s"
+     },
+     {
+      "icon": "check",
+      "label": "Repeats are harmless"
+     }
+    ],
+    "kicker": "Report XII.E · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "Three challengers in a row have played the champion close",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Held-out value error",
+    "caption": "Held-out value error drifted the wrong way: 0.165 for generation 5, then 0.163, 0.163 and 0.181.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "g005",
+      "value": 0.165
+     },
+     {
+      "label": "g006",
+      "value": 0.163
+     },
+     {
+      "label": "g007",
+      "value": 0.163
+     },
+     {
+      "label": "g008",
+      "value": 0.181
+     }
+    ],
+    "kicker": "Report XII.F · test data"
+   },
+   {
+    "kind": "bars",
+    "title": "Policy picks the teacher's best",
+    "caption": "Held-out policy top-1: 17.1% for generation 5, then 17.8%, 16.4% and 15.4% for generation 8.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "g005",
+      "value": 17.1
+     },
+     {
+      "label": "g006",
+      "value": 17.8
+     },
+     {
+      "label": "g007",
+      "value": 16.4
+     },
+     {
+      "label": "g008",
+      "value": 15.4
+     }
+    ],
+    "kicker": "Report XII.F · test data"
+   }
+  ]
+ },
+ {
+  "after": "The requests, in order: whether the queue was fine",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The requests, in order",
+    "caption": "The requests: whether the queue was fine, early stopping, each side's calculation, the MIND screen's look and a sidebar.",
+    "panels": [
+     {
+      "icon": "queue",
+      "label": "Is the queue fine?"
+     },
+     {
+      "icon": "clock",
+      "label": "Early stopping"
+     },
+     {
+      "icon": "people",
+      "label": "Each side's calculation"
+     },
+     {
+      "icon": "net",
+      "label": "MIND screen, sidebar"
+     }
+    ],
+    "kicker": "Report XIII · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "**Commit to ship.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A generation's code is a commit",
+    "caption": "Commit to ship: a generation's code is a commit a report can name, so nothing half-written ships; a committed bug still can.",
+    "panels": [
+     {
+      "icon": "code",
+      "label": "Code is a commit"
+     },
+     {
+      "icon": "document",
+      "label": "A report names it"
+     },
+     {
+      "icon": "cross",
+      "label": "No half-written code"
+     },
+     {
+      "icon": "bug",
+      "label": "Bugs still ship"
+     }
+    ],
+    "kicker": "Report XIII.A · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "A third interruption cost nothing",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "nasser, powered off",
+    "caption": "nasser was powered off mid-setup; the keeper put its job back on the queue, flagged the host, and moved it to the bench.",
+    "panels": [
+     {
+      "icon": "power",
+      "label": "nasser powered off"
+     },
+     {
+      "icon": "queue",
+      "label": "Job requeued"
+     },
+     {
+      "icon": "flag",
+      "label": "Host flagged"
+     },
+     {
+      "icon": "box",
+      "label": "Moved to the bench"
+     }
+    ],
+    "kicker": "Report XIII.A · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "**Looking back.** Every generation from 5 to 14",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Sixteen epochs, the last exported",
+    "caption": "Looking back: generations 5 to 14 all trained 16 epochs and exported the last; their histories hold value error alone.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "16 epochs each"
+     },
+     {
+      "icon": "document",
+      "label": "The last exported"
+     },
+     {
+      "icon": "chart",
+      "label": "Value error alone"
+     },
+     {
+      "icon": "search",
+      "label": "Best epoch found"
+     }
+    ],
+    "kicker": "Report XIII.B · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "Generation 5, the only one elected in that run",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Best epoch, by generation",
+    "caption": "Generation 5's value error kept improving until epoch 10; every challenger after it peaked by epoch 5.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "g005",
+      "value": 10
+     },
+     {
+      "label": "g006",
+      "value": 1
+     },
+     {
+      "label": "g007",
+      "value": 3
+     },
+     {
+      "label": "g008",
+      "value": 3
+     },
+     {
+      "label": "g009",
+      "value": 2
+     },
+     {
+      "label": "g010",
+      "value": 5
+     },
+     {
+      "label": "g011",
+      "value": 4
+     },
+     {
+      "label": "g012",
+      "value": 3
+     }
+    ],
+    "note": "g013's best epoch was 5, and g014's was 3.",
+    "kicker": "Report XIII.B · test data"
+   }
+  ]
+ },
+ {
+  "after": "**Checks before it shipped.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Checked before it shipped",
+    "caption": "On generations 11 and 12's labels the rule read 3.3579 at epoch 0, found its best at epoch 6, and stopped after epoch 9.",
+    "panels": [
+     {
+      "icon": "chart",
+      "label": "Epoch 0: 3.3579"
+     },
+     {
+      "icon": "star",
+      "label": "Best: epoch 6"
+     },
+     {
+      "icon": "clock",
+      "label": "Stopped after 9"
+     },
+     {
+      "icon": "gpu",
+      "label": "1080 Ti: epoch 0 path"
+     }
+    ],
+    "kicker": "Report XIII.B · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "**Generation 15**, the first trained with early stopping",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Generation 15 against generation 5",
+    "caption": "Generation 15 beat generation 5 by 61.75% to 38.25% over 200 games, 3.8 standard errors.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Generation 15",
+      "value": 61.75,
+      "note": "61.75%"
+     },
+     {
+      "label": "Generation 5",
+      "value": 38.25,
+      "note": "38.25%"
+     }
+    ],
+    "kicker": "Report XIII.C · test data"
+   },
+   {
+    "kind": "bars",
+    "title": "Training lane-seconds",
+    "caption": "Its training took 287 lane-seconds instead of about 410.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "g015, early stopping",
+      "value": 287
+     },
+     {
+      "label": "Before, about",
+      "value": 410
+     }
+    ],
+    "kicker": "Report XIII.C · test data"
+   }
+  ]
+ },
+ {
+  "after": "**Generation 16** found no epoch better than its start",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A self-match, measured",
+    "caption": "Generation 16 exported epoch 0, generation 15's own weights, and scored 0.525 against itself: the gauntlet's noise, measured.",
+    "panels": [
+     {
+      "icon": "loop",
+      "label": "No epoch beat the start"
+     },
+     {
+      "icon": "document",
+      "label": "Exported epoch 0"
+     },
+     {
+      "icon": "scale",
+      "label": "0.525 against itself"
+     },
+     {
+      "icon": "clock",
+      "label": "42 minutes spent"
+     }
+    ],
+    "kicker": "Report XIII.C · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "**196 games.** Generations 11 and 12 recorded 196 games",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Why 196 games",
+    "caption": "On saskatchewan's two lanes, four of a job's eight workers read a half-written net and stopped; the job still counted as done.",
+    "panels": [
+     {
+      "icon": "server",
+      "label": "Two lanes, one folder"
+     },
+     {
+      "icon": "bug",
+      "label": "Half-written net read"
+     },
+     {
+      "icon": "cross",
+      "label": "4 of 8 workers stop"
+     },
+     {
+      "icon": "check",
+      "label": "Now waits for it whole"
+     }
+    ],
+    "kicker": "Report XIII.C · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "**Tallies.** Each game state now carries",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What each side carries",
+    "caption": "Each state carries each side's latest calculation, a running tally, and a row per move; the page shows four views.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "Latest calculation"
+     },
+     {
+      "icon": "list",
+      "label": "Running tally"
+     },
+     {
+      "icon": "chart",
+      "label": "Evaluation strip"
+     },
+     {
+      "icon": "eye",
+      "label": "Four views"
+     }
+    ],
+    "kicker": "Report XIII.D · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "**Measured.** `tools/brain_stats.php --both`",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Move played was the favorite",
+    "caption": "The move played was the net's favorite 14.0% of the time for generation 5, 19.6% for generation 15, 14.6% for Medium Populist read.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "g005, its own",
+      "value": 14.0
+     },
+     {
+      "label": "g015, its own",
+      "value": 19.6
+     },
+     {
+      "label": "Medium Populist, read",
+      "value": 14.6
+     }
+    ],
+    "kicker": "Report XIII.D · test data"
+   },
+   {
+    "kind": "bars",
+    "title": "Move played in the top three",
+    "caption": "The move played was in the net's top three 30.8% of the time for generation 5, 37.9% for generation 15, 31.7% read.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "g005, its own",
+      "value": 30.8
+     },
+     {
+      "label": "g015, its own",
+      "value": 37.9
+     },
+     {
+      "label": "Medium Populist, read",
+      "value": 31.7
+     }
+    ],
+    "kicker": "Report XIII.D · test data"
+   }
+  ]
+ },
+ {
+  "after": "Generation 15's instinct agrees with its own search more often",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Favorite was the search's best",
+    "caption": "The favorite was the search's best root move 20% of the time for generation 15, against 15.2% for generation 5.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Generation 5",
+      "value": 15.2
+     },
+     {
+      "label": "Generation 15",
+      "value": 20.0
+     }
+    ],
+    "note": "Standard errors near 2 points: suggestive, not proven.",
+    "kicker": "Report XIII.D · test data"
+   }
+  ]
+ },
+ {
+  "after": "**Cost.** A reading is one more trace",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What a reading costs",
+    "caption": "A reading is one more trace, about 23 milliseconds, plus loading the net; a state with both sides measured 79 KB at ply 6.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "About 23 ms"
+     },
+     {
+      "icon": "disk",
+      "label": "Net loaded each time"
+     },
+     {
+      "icon": "document",
+      "label": "79 KB at ply 6"
+     },
+     {
+      "icon": "list",
+      "label": "Three traces"
+     }
+    ],
+    "kicker": "Report XIII.D · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "- **Black glass and phosphor.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A wire you can follow",
+    "caption": "A unit's frame steps round the color wheel by the golden angle, and a wire wears its source unit's color, dotted when it inhibits.",
+    "panels": [
+     {
+      "icon": "star",
+      "label": "Golden-angle hues"
+     },
+     {
+      "icon": "arrow",
+      "label": "Wire wears its color"
+     },
+     {
+      "icon": "lightning",
+      "label": "Brighter as it grows"
+     },
+     {
+      "icon": "loop",
+      "label": "Dotted if inhibiting"
+     }
+    ],
+    "kicker": "Report XIII.E · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "**The Matrix view** (the default;",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Wires drawn in the Matrix view",
+    "caption": "The Matrix view draws the strongest wires: 48 into layer 1 and 150 into layer 2, with the value's and each move's own.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Into layer 1",
+      "value": 48
+     },
+     {
+      "label": "Into layer 2",
+      "value": 150
+     }
+    ],
+    "kicker": "Report XIII.E · test data"
+   },
+   {
+    "kind": "story",
+    "title": "The decisions strip",
+    "caption": "The decisions strip's rows: the net's value, its rank for the move played, its correction, who chose the move, and what happened.",
+    "panels": [
+     {
+      "icon": "chart",
+      "label": "The net's value"
+     },
+     {
+      "icon": "list",
+      "label": "Rank of the move"
+     },
+     {
+      "icon": "people",
+      "label": "Who chose it"
+     },
+     {
+      "icon": "flag",
+      "label": "What happened"
+     }
+    ],
+    "kicker": "Report XIII.E · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "**The MIND sidebar** puts the same end state",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The MIND sidebar",
+    "caption": "The sidebar puts the same end state beside the board: layer 1 as 16 by 10 squares, layer 2 as 5 by 8.",
+    "panels": [
+     {
+      "icon": "computer",
+      "label": "360 pixels wide"
+     },
+     {
+      "icon": "net",
+      "label": "Layer 1: 16 by 10"
+     },
+     {
+      "icon": "net",
+      "label": "Layer 2: 5 by 8"
+     },
+     {
+      "icon": "eye",
+      "label": "The last decision"
+     }
+    ],
+    "kicker": "Report XIII.E · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "Two faults were found while building them.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two faults found",
+    "caption": "Two faults: hidden panels stayed on screen because display block overrode hidden, and one scripted edit grew app.js to 64.9 MB.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Hidden panels stayed"
+     },
+     {
+      "icon": "code",
+      "label": "display: block won"
+     },
+     {
+      "icon": "bug",
+      "label": "app.js: 64.9 MB"
+     },
+     {
+      "icon": "check",
+      "label": "Undone, redone"
+     }
+    ],
+    "kicker": "Report XIII.E · the big picture"
+   }
+  ]
+ }
+]
