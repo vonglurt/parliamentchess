@@ -1,0 +1,5184 @@
+{
+ "name": "parliament-chess",
+ "category": "parliament-chess",
+ "series_title": "Parliament Chess: the Crown by Vote",
+ "one_line": "How chess takes a crown that passes by vote, why the game keeps its shape, and how a net learned to play it on the fleet.",
+ "prereqs": [
+  "orreryq"
+ ],
+ "keywords": [
+  "chess variants",
+  "voting systems",
+  "alpha-beta search",
+  "self-play census",
+  "residual value net",
+  "early stopping",
+  "Rust labeler",
+  "Orrery Queue"
+ ],
+ "tldr": "Parliament Chess adds one office to chess, a crown that passes by vote, and in 1,400 self-play games the game kept its shape: 85.0 to 88.0% of games decisive with elections on, 89.3% with them off. Of sixteen generations of nets trained on the fleet, two were elected; generation 15, the first trained with early stopping, beat generation 5 by 61.75% to 38.25% (z 3.78).",
+ "question": "What happens to chess when its crown passes by vote: does the game keep its shape, and can a net trained on the fleet learn to play it better than the hand-written program?",
+ "summary": "Parliament Chess keeps every FIDE move and adds the Writ: a side files one instead of a move, the opponent makes one ordinary move, and then the filer's own pieces vote by king-step proximity, pawns in a Commons and Knights, Bishops and Rooks in a weighted College; the two chambers decide between Coronation, Contested Coronation, Royal Swap and Defeat. The rules engine, in PHP 8, matches FIDE perft (197,281 nodes at depth 4 from the start) and passed all 45 of its tests. In a census of 1,400 self-play games on the Orrery Queue, the runs with elections were 85.0 to 88.0% decisive and lasted 124.0 to 135.7 plies, against 89.3% and 122.3 plies with elections off. The comeback the design predicts did not show at two-ply strength: the side 2 or more pawns behind at move 20 scored about a fifth of the points in every run. The first net did not strengthen play (0.285 and 0.410 against plain Medium). A second net, trained to correct the hand evaluation, became a chain of generations on the grove fleet. Labeling moved to a Rust port with 0 differences from PHP on 1,218 positions, at 6.6 to 13 times the speed; generation 5 was the first elected (0.570, z 2.17), and generation 15, the first trained with early stopping, beat it at 0.6175 (z 3.78), the first election in ten generations. A panel in the game now draws the net's computation for every move: the move played was the policy's favorite 14.0% of the time for generation 5 and 19.6% for generation 15.",
+ "passes": [
+  {
+   "text": "In ordinary chess the King is always the King. In Parliament Chess, being King is a job, and the job can change hands by a vote. Instead of moving, a player can call an election and name one of their own pieces. The other player gets one move to make trouble. Then the caller's pieces vote: each one backs whichever is closer, the old King or the new one. If the new one wins, it wears the crown, and the old King becomes a pawn. Computers played the game over a thousand times, and it still played like chess. Then a computer brain learned the game from a deeper-thinking teacher, one new version after another. A new version takes the crown only if it clearly beats the champion, and two of the first sixteen did.",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The crown passes by a vote",
+     "caption": "The big picture: a player calls an election, the other side moves once, the pieces vote, and the crown can move.",
+     "panels": [
+      {
+       "icon": "chess",
+       "label": "The King is a job"
+      },
+      {
+       "icon": "document",
+       "label": "Call an election"
+      },
+      {
+       "icon": "arrow",
+       "label": "The other side moves once"
+      },
+      {
+       "icon": "people",
+       "label": "Your pieces vote"
+      },
+      {
+       "icon": "crown",
+       "label": "A new King; the old one a pawn"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "A computer brain learns the game",
+     "caption": "A second picture: computers play the game and it still plays like chess; a brain learns it, and only a clear winner takes the crown.",
+     "panels": [
+      {
+       "icon": "computer",
+       "label": "Computers play it"
+      },
+      {
+       "icon": "check",
+       "label": "Still plays like chess"
+      },
+      {
+       "icon": "brain",
+       "label": "A brain learns it"
+      },
+      {
+       "icon": "trophy",
+       "label": "Beat the champion"
+      },
+      {
+       "icon": "crown",
+       "label": "Two win the crown"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Parliament Chess keeps every move of chess and adds one action, the Writ. Filing one costs the whole turn and names a Candidate from your own pieces. The opponent then makes one ordinary move, the campaign, and may attack the Candidate's square or your voters. At your next turn the count is taken: pawns vote in a Commons, Knights, Bishops and Rooks in a weighted College, and each voter backs whichever of King and Candidate is nearer. The two chambers give Coronation, Contested Coronation, Royal Swap or Defeat. The game was built in PHP, with a browser client, a shallow search AI and a trainable net. A census of 1,400 self-play games showed that chess kept its shape. Then the fleet ran generations of nets: label positions with a deeper search, train, play a gauntlet against the champion, and elect only a clear winner that also held an election.",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Who uses Parliament Chess, and for what",
+     "caption": "UML use cases, the outside: a player, the opponent, a spectator and the Orrery Queue, and what each uses the game for.",
+     "system": "Parliament Chess",
+     "actors": [
+      {
+       "id": "player",
+       "label": "a player",
+       "side": "left"
+      },
+      {
+       "id": "opp",
+       "label": "the opponent",
+       "side": "left"
+      },
+      {
+       "id": "spec",
+       "label": "a spectator",
+       "side": "right"
+      },
+      {
+       "id": "fleet",
+       "label": "the Orrery Queue",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "writ",
+       "label": "File a Writ"
+      },
+      {
+       "id": "play",
+       "label": "Play the AI or a person"
+      },
+      {
+       "id": "camp",
+       "label": "Campaign: one move"
+      },
+      {
+       "id": "watch",
+       "label": "Watch and record"
+      },
+      {
+       "id": "census",
+       "label": "Self-play census"
+      },
+      {
+       "id": "gen",
+       "label": "Train a generation"
+      }
+     ],
+     "links": [
+      [
+       "player",
+       "writ"
+      ],
+      [
+       "player",
+       "play"
+      ],
+      [
+       "opp",
+       "camp"
+      ],
+      [
+       "spec",
+       "watch"
+      ],
+      [
+       "fleet",
+       "census"
+      ],
+      [
+       "fleet",
+       "gen"
+      ]
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "An election, from the Writ to the move",
+     "caption": "UML activity, one level in: an election from the Writ to the filer's move, with the two places it can fail.",
+     "steps": [
+      {
+       "id": "w",
+       "label": "Writ filed",
+       "kind": "start"
+      },
+      {
+       "id": "c",
+       "label": "Campaign move",
+       "kind": "action",
+       "sub": "one ordinary move"
+      },
+      {
+       "id": "a",
+       "label": "Candidate attacked?",
+       "kind": "decision"
+      },
+      {
+       "id": "t",
+       "label": "Tally both chambers",
+       "kind": "action",
+       "sub": "Commons, College"
+      },
+      {
+       "id": "v",
+       "label": "A check either way?",
+       "kind": "decision"
+      },
+      {
+       "id": "n",
+       "label": "No change",
+       "kind": "action",
+       "sub": "failed, or void"
+      },
+      {
+       "id": "r",
+       "label": "Apply the result",
+       "kind": "action",
+       "sub": "Coronation, Swap"
+      },
+      {
+       "id": "m",
+       "label": "The filer moves",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "w",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "a"
+      },
+      {
+       "from": "a",
+       "to": "n",
+       "label": "yes"
+      },
+      {
+       "from": "a",
+       "to": "t",
+       "label": "no"
+      },
+      {
+       "from": "t",
+       "to": "v"
+      },
+      {
+       "from": "v",
+       "to": "n",
+       "label": "yes"
+      },
+      {
+       "from": "v",
+       "to": "r",
+       "label": "no"
+      },
+      {
+       "from": "n",
+       "to": "m"
+      },
+      {
+       "from": "r",
+       "to": "m"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "A voter v backs the Candidate when d(v, C) < d(v, K), where d is the king-step distance, C the Candidate's square and K the King's; a tie backs the King. Pawns count 1 in the Commons; in the College a Knight or Bishop weighs 2 and a Rook 3. The net is residual: the search scores a leaf e = h + 400 × clip(r, ±2) centipawns, where h is the hand evaluation and r the net's raw output from 1,203 binary inputs. A challenger is elected when z = (s − 0.5) / se > 2, where s is its gauntlet score and se that score's standard error, and it held an election: generation 15 had s = 0.6175 and se ≈ 0.031, so z = 3.78. Its trainer exported the epoch of least held-out loss L = MSE + β × CE, with β = 1, where MSE is the value error and CE the policy's cross-entropy.",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The parts of a generation",
+     "caption": "UML components, two levels in: planner, labeler, trainer, net, search and gauntlet, and what each hands the next.",
+     "parts": [
+      {
+       "id": "plan",
+       "label": "planner",
+       "sub": "orrery-gen.php"
+      },
+      {
+       "id": "label",
+       "label": "labeler",
+       "sub": "pc-label, Rust"
+      },
+      {
+       "id": "train",
+       "label": "trainer",
+       "sub": "train_torch.py"
+      },
+      {
+       "id": "net",
+       "label": "residual net",
+       "sub": "1,203, 160, 40"
+      },
+      {
+       "id": "search",
+       "label": "Medium search",
+       "sub": "hand + net"
+      },
+      {
+       "id": "g",
+       "label": "gauntlet",
+       "sub": "200 games"
+      },
+      {
+       "id": "repo",
+       "label": "repository",
+       "sub": "the verdict"
+      }
+     ],
+     "links": [
+      {
+       "from": "plan",
+       "to": "label",
+       "label": "label jobs"
+      },
+      {
+       "from": "label",
+       "to": "train",
+       "label": "depth-3 shards"
+      },
+      {
+       "from": "train",
+       "to": "net",
+       "label": "best epoch"
+      },
+      {
+       "from": "net",
+       "to": "search",
+       "label": "correction"
+      },
+      {
+       "from": "search",
+       "to": "g",
+       "label": "games"
+      },
+      {
+       "from": "g",
+       "to": "repo",
+       "label": "score s, z"
+      }
+     ],
+     "system": "the grove fleet and the game",
+     "formulas": [
+      [
+       "d(v, C) < d(v, K): v backs C",
+       "a voter backs the nearer, in king-steps"
+      ],
+      [
+       "e = h + 400 × clip(r, ±2)",
+       "a leaf: hand evaluation plus the net, in cp"
+      ],
+      [
+       "z = (s − 0.5) / se > 2",
+       "elected: score s over its standard error se"
+      ]
+     ]
+    },
+    {
+     "kind": "sequence",
+     "title": "One generation, message by message",
+     "caption": "UML sequence, the innermost level: one generation's messages in order, from the label jobs to the verdict the planner commits.",
+     "lifelines": [
+      {
+       "id": "plan",
+       "label": "planner"
+      },
+      {
+       "id": "cpu",
+       "label": "CPU lanes"
+      },
+      {
+       "id": "gpu",
+       "label": "GPU lane"
+      },
+      {
+       "id": "repo",
+       "label": "repository"
+      }
+     ],
+     "messages": [
+      {
+       "from": "plan",
+       "to": "cpu",
+       "label": "label jobs, depth 3"
+      },
+      {
+       "from": "cpu",
+       "to": "plan",
+       "label": "label shards",
+       "reply": true
+      },
+      {
+       "from": "plan",
+       "to": "gpu",
+       "label": "train, warm start"
+      },
+      {
+       "from": "gpu",
+       "to": "plan",
+       "label": "net, best epoch",
+       "reply": true
+      },
+      {
+       "from": "plan",
+       "to": "cpu",
+       "label": "gauntlet, 200 games"
+      },
+      {
+       "from": "cpu",
+       "to": "plan",
+       "label": "score s, elections",
+       "reply": true
+      },
+      {
+       "from": "plan",
+       "to": "repo",
+       "label": "verdict commit"
+      }
+     ],
+     "formulas": [
+      [
+       "L = MSE + β × CE,  β = 1",
+       "held-out loss; the least is exported"
+      ],
+      [
+       "z > 2 and 1 election or more",
+       "the gate every generation must pass"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "data": {
+  "text": "The census ran 350 Orrery Queue jobs of 4 games each: 1,400 self-play games in five runs, colors alternating and 2 random opening plies first, on 6 to 7 lanes in about 20 minutes, with 0 failed jobs. Every game is a JSON recording that rebuilds by replaying its moves, so the counts and results in the tables are the engine's own records. The generations were measured by their gauntlets: each challenger played plain Medium or, after generation 5's election, the champion, over up to 200 games, and its score s and standard error se give z = (s − 0.5) / se. The net's panel was measured by a brain-statistics script, which played the champion against Medium Populist for eight games and took the trace at every one of the net's moves.",
+  "table": {
+   "head": [
+    "Run",
+    "Players",
+    "Games",
+    "Decisive",
+    "Avg plies",
+    "Writs / game"
+   ],
+   "rows": [
+    [
+     "A",
+     "Medium vs Medium, elections off",
+     "400",
+     "89.3%",
+     "122.3",
+     "0"
+    ],
+    [
+     "B",
+     "Whig vs Whig",
+     "400",
+     "88.0%",
+     "124.0",
+     "0.70"
+    ],
+    [
+     "C",
+     "Populist vs Monarchist",
+     "100",
+     "85.0%",
+     "135.7",
+     "1.49"
+    ],
+    [
+     "D",
+     "Populist vs Populist",
+     "400",
+     "86.8%",
+     "130.6",
+     "2.33"
+    ],
+    [
+     "E",
+     "Regency, Populist vs Populist",
+     "100",
+     "85.0%",
+     "132.7",
+     "2.35"
+    ]
+   ]
+  },
+  "charts": [
+   {
+    "kind": "bars",
+    "title": "Decisive games in each census run",
+    "caption": "Test data: decisive games in each census run; with elections on, 85.0 to 88.0%, against 89.3% with them off.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "A, elections off",
+      "value": 89.3
+     },
+     {
+      "label": "B, Whig vs Whig",
+      "value": 88.0
+     },
+     {
+      "label": "C, Populist vs Monarchist",
+      "value": 85.0
+     },
+     {
+      "label": "D, Populist vs Populist",
+      "value": 86.8
+     },
+     {
+      "label": "E, Regency",
+      "value": 85.0
+     }
+    ]
+   },
+   {
+    "kind": "line",
+    "title": "Each generation's z, against the bar of 2",
+    "caption": "Test data: each challenger's z from generation 2 to 16 against the bar of 2; only generations 5 and 15 cross it.",
+    "x_label": "generation",
+    "y_label": "z",
+    "series": [
+     {
+      "label": "z of the challenger",
+      "points": [
+       [
+        2,
+        -3.15
+       ],
+       [
+        3,
+        -2.71
+       ],
+       [
+        4,
+        0.77
+       ],
+       [
+        5,
+        2.17
+       ],
+       [
+        6,
+        -0.9
+       ],
+       [
+        7,
+        -0.73
+       ],
+       [
+        8,
+        -0.37
+       ],
+       [
+        9,
+        0.61
+       ],
+       [
+        10,
+        -0.23
+       ],
+       [
+        11,
+        1.8
+       ],
+       [
+        12,
+        0.98
+       ],
+       [
+        13,
+        1.19
+       ],
+       [
+        14,
+        0.96
+       ],
+       [
+        15,
+        3.78
+       ],
+       [
+        16,
+        0.75
+       ]
+      ]
+     },
+     {
+      "label": "the bar, z = 2",
+      "points": [
+       [
+        0,
+        2
+       ],
+       [
+        16,
+        2
+       ]
+      ]
+     }
+    ],
+    "note": "Generation 1, at z = -26.16, is left off the scale."
+   }
+  ],
+  "simulation": "Neither chart is a simulation. Fig. T1 is a replay of the census's measured decisive shares in the table above, and Fig. T2 a replay of the gauntlet z values in the tables of Reports Eleven, Twelve and Thirteen, with the bar, z = 2, drawn as a line; generation 1, at z = −26.16, is left off its scale. The one model the report runs forward is its forecast in Report Ten, Section E, that the first elected generation would need 10⁵ to 10⁶ labels; generation 5, the first elected, was trained on 220,335 positions."
+ },
+ "sections": [
+  {
+   "heading": "Lab Report I — Concept: Parliament Chess",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "One office added to chess",
+     "caption": "The big picture of Report One: every FIDE move kept, one office added, and the crown passing by vote.",
+     "panels": [
+      {
+       "icon": "chess",
+       "label": "Every FIDE move kept"
+      },
+      {
+       "icon": "crown",
+       "label": "The crown is an office"
+      },
+      {
+       "icon": "document",
+       "label": "A Writ starts an election"
+      },
+      {
+       "icon": "people",
+       "label": "Your own pieces vote"
+      },
+      {
+       "icon": "check",
+       "label": "The board stays chess"
+      }
+     ],
+     "kicker": "Report I · the big picture"
+    },
+    {
+     "kind": "usecase",
+     "title": "Who takes part in an election",
+     "caption": "UML use cases of the concept: the filer, the opponent, the Commons and the College, and what each does in an election.",
+     "system": "an election",
+     "actors": [
+      {
+       "id": "filer",
+       "label": "the filer",
+       "side": "left"
+      },
+      {
+       "id": "opp",
+       "label": "the opponent",
+       "side": "left"
+      },
+      {
+       "id": "commons",
+       "label": "the Commons: pawns",
+       "side": "right"
+      },
+      {
+       "id": "college",
+       "label": "the College: N, B, R",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "writ",
+       "label": "File a Writ"
+      },
+      {
+       "id": "move",
+       "label": "Make one ordinary move"
+      },
+      {
+       "id": "attack",
+       "label": "Attack the voters"
+      },
+      {
+       "id": "one",
+       "label": "Cast 1 vote a pawn"
+      },
+      {
+       "id": "near",
+       "label": "Back the nearer"
+      },
+      {
+       "id": "two",
+       "label": "Cast 2 or 3 votes"
+      }
+     ],
+     "links": [
+      [
+       "filer",
+       "writ"
+      ],
+      [
+       "opp",
+       "move"
+      ],
+      [
+       "opp",
+       "attack"
+      ],
+      [
+       "commons",
+       "one"
+      ],
+      [
+       "college",
+       "two"
+      ],
+      [
+       "commons",
+       "near"
+      ],
+      [
+       "college",
+       "near"
+      ]
+     ],
+     "kicker": "Report I · UML use cases: the outside"
+    }
+   ]
+  },
+  {
+   "heading": "A. Name",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Why not Vote Chess",
+     "caption": "The name: Vote Chess already means team consultation chess, so the variant ships as Parliament Chess, Vote King, under the MIT License.",
+     "panels": [
+      {
+       "icon": "people",
+       "label": "Vote Chess: a team votes"
+      },
+      {
+       "icon": "cross",
+       "label": "That name is taken"
+      },
+      {
+       "icon": "crown",
+       "label": "Parliament Chess"
+      },
+      {
+       "icon": "book",
+       "label": "Subtitle: Vote King"
+      },
+      {
+       "icon": "check",
+       "label": "MIT License"
+      }
+     ],
+     "kicker": "Report I.A · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "B. Premise",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The crown is an office, not a piece",
+     "caption": "The premise: the crown's holder moves and is mated as a King; every FIDE move stays, and the Writ costs a whole turn.",
+     "panels": [
+      {
+       "icon": "crown",
+       "label": "The crown: an office"
+      },
+      {
+       "icon": "chess",
+       "label": "Its holder moves as a King"
+      },
+      {
+       "icon": "target",
+       "label": "And can be checkmated"
+      },
+      {
+       "icon": "check",
+       "label": "FIDE moves unchanged"
+      },
+      {
+       "icon": "document",
+       "label": "A Writ costs the turn"
+      }
+     ],
+     "kicker": "Report I.B · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "C. The Ledger: social mobility rules",
+   "diagrams": [
+    {
+     "kind": "state",
+     "title": "One piece's career under the Ledger",
+     "caption": "UML states of the Ledger: a pawn promotes, is elected King, is dethroned to a Pretender, and may promote only to Rook, Bishop or Knight.",
+     "states": [
+      {
+       "id": "pawn",
+       "label": "Pawn",
+       "initial": true
+      },
+      {
+       "id": "rook",
+       "label": "Rook"
+      },
+      {
+       "id": "king",
+       "label": "King"
+      },
+      {
+       "id": "pret",
+       "label": "Pretender"
+      },
+      {
+       "id": "minor",
+       "label": "R, B or N",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "pawn",
+       "to": "rook",
+       "label": "promotes"
+      },
+      {
+       "from": "rook",
+       "to": "king",
+       "label": "elected"
+      },
+      {
+       "from": "king",
+       "to": "pret",
+       "label": "dethroned"
+      },
+      {
+       "from": "pret",
+       "to": "minor",
+       "label": "promotes"
+      }
+     ],
+     "note": "L2: a dethroned King is a Pretender pawn. L3: it promotes only to R, B or N. L1: never elected again.",
+     "kicker": "Report I.C · UML states: the innermost level"
+    }
+   ],
+   "after": "| L1 One term"
+  },
+  {
+   "heading": "D. The electorate",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The votes each voter casts",
+     "caption": "The electorate: a pawn casts 1 vote in the Commons; a Knight or a Bishop 2 and a Rook 3 in the College.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "Pawn, the Commons",
+       "value": 1
+      },
+      {
+       "label": "Knight, the College",
+       "value": 2
+      },
+      {
+       "label": "Bishop, the College",
+       "value": 2
+      },
+      {
+       "label": "Rook, the College",
+       "value": 3
+      }
+     ],
+     "note": "The Queen, the Speaker, votes only to break a College tie.",
+     "kicker": "Report I.D · test data"
+    }
+   ],
+   "after": "- **Commons (popular vote):**"
+  },
+  {
+   "heading": "E. The election, turn by turn",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "An election, turn by turn",
+     "caption": "UML sequence of the election: the Writ, the opponent's one move, the count at the start of the filer's turn, then the filer's move.",
+     "lifelines": [
+      {
+       "id": "filer",
+       "label": "the filer"
+      },
+      {
+       "id": "eng",
+       "label": "the engine"
+      },
+      {
+       "id": "opp",
+       "label": "the opponent"
+      }
+     ],
+     "messages": [
+      {
+       "from": "filer",
+       "to": "eng",
+       "label": "Writ: name a Candidate"
+      },
+      {
+       "from": "eng",
+       "to": "opp",
+       "label": "your turn"
+      },
+      {
+       "from": "opp",
+       "to": "eng",
+       "label": "one ordinary move"
+      },
+      {
+       "from": "eng",
+       "to": "filer",
+       "label": "count: Commons, College",
+       "reply": true
+      },
+      {
+       "from": "filer",
+       "to": "eng",
+       "label": "an ordinary move"
+      }
+     ],
+     "kicker": "Report I.E · UML sequence: the innermost level"
+    }
+   ]
+  },
+  {
+   "heading": "F. Writs and timing",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Writs and timing",
+     "caption": "Writs and timing: one Writ to start, one more for each piece lost up to three, none before move 10, six turns between counts.",
+     "panels": [
+      {
+       "icon": "document",
+       "label": "Start with 1 Writ"
+      },
+      {
+       "icon": "box",
+       "label": "Gain 1 per piece lost"
+      },
+      {
+       "icon": "lock",
+       "label": "At most 3"
+      },
+      {
+       "icon": "clock",
+       "label": "None before move 10"
+      },
+      {
+       "icon": "loop",
+       "label": "Six turns between counts"
+      }
+     ],
+     "kicker": "Report I.F · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "G. Winning",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Winning: mate the crown holder",
+     "caption": "Winning: checkmate the current crown holder; a mate during the campaign is final only after the count, which may carry the crown out.",
+     "panels": [
+      {
+       "icon": "target",
+       "label": "Mate the crown holder"
+      },
+      {
+       "icon": "scale",
+       "label": "Draws as in FIDE"
+      },
+      {
+       "icon": "clock",
+       "label": "A mate in the campaign waits"
+      },
+      {
+       "icon": "crown",
+       "label": "The count may free the crown"
+      }
+     ],
+     "kicker": "Report I.G · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "Lab Report II — Prior art and the chosen system",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Three ways to hold a vote",
+     "caption": "The big picture of Report Two: three ways for pieces to vote were weighed, and the Golden Bull system was chosen.",
+     "panels": [
+      {
+       "icon": "chess",
+       "label": "A. Golden Bull: proximity"
+      },
+      {
+       "icon": "key",
+       "label": "B. Patronage: coins"
+      },
+      {
+       "icon": "people",
+       "label": "C. Referendum: both armies"
+      },
+      {
+       "icon": "check",
+       "label": "The Golden Bull is chosen"
+      }
+     ],
+     "kicker": "Report II · the big picture"
+    },
+    {
+     "kind": "activity",
+     "title": "How the voting system was chosen",
+     "caption": "UML activity of the choice: the prior art surveyed, three readings drawn, and the one that passes all three tests recommended.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Prior art surveyed",
+       "kind": "start"
+      },
+      {
+       "id": "three",
+       "label": "Three readings drawn",
+       "kind": "action"
+      },
+      {
+       "id": "test",
+       "label": "Passes all three tests?",
+       "kind": "decision"
+      },
+      {
+       "id": "gb",
+       "label": "Golden Bull",
+       "kind": "action",
+       "sub": "proximity"
+      },
+      {
+       "id": "no",
+       "label": "Patronage, referendum",
+       "kind": "action",
+       "sub": "set aside"
+      },
+      {
+       "id": "e",
+       "label": "Chosen",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "three"
+      },
+      {
+       "from": "three",
+       "to": "test"
+      },
+      {
+       "from": "test",
+       "to": "gb",
+       "label": "yes"
+      },
+      {
+       "from": "test",
+       "to": "no",
+       "label": "no"
+      },
+      {
+       "from": "gb",
+       "to": "e"
+      },
+      {
+       "from": "no",
+       "to": "e"
+      }
+     ],
+     "kicker": "Report II · UML activity: one level in"
+    }
+   ]
+  },
+  {
+   "heading": "A. Board games with elections",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Elections in board games",
+     "caption": "Board games with elections the design borrows from: electoral votes, an office held until a coup, a Senate's vote, open approval.",
+     "panels": [
+      {
+       "icon": "globe",
+       "label": "1960: states carry votes"
+      },
+      {
+       "icon": "crown",
+       "label": "Junta: office until a coup"
+      },
+      {
+       "icon": "people",
+       "label": "Rome: the Senate elects"
+      },
+      {
+       "icon": "check",
+       "label": "Resistance: open approval"
+      }
+     ],
+     "kicker": "Report II.A · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "B. Currency and patronage games",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Where money buys power",
+     "caption": "Currency and patronage games: a Swiss bank account, power tokens bid for the Iron Throne, and spice paid to the Emperor.",
+     "panels": [
+      {
+       "icon": "lock",
+       "label": "Junta: a Swiss account"
+      },
+      {
+       "icon": "crown",
+       "label": "Thrones: tokens bid"
+      },
+      {
+       "icon": "scale",
+       "label": "Dune: spice is money"
+      }
+     ],
+     "kicker": "Report II.B · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "C. Chess precedents",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Chess variants that came before",
+     "caption": "Chess precedents: Vote Chess takes the name; Knightmate puts royalty on another piece; Andernach and Crazyhouse move pieces between sides.",
+     "panels": [
+      {
+       "icon": "people",
+       "label": "Vote Chess: name taken"
+      },
+      {
+       "icon": "crown",
+       "label": "Knightmate: a royal Knight"
+      },
+      {
+       "icon": "loop",
+       "label": "Andernach: sides change"
+      },
+      {
+       "icon": "dice",
+       "label": "Crazyhouse: pieces return"
+      }
+     ],
+     "kicker": "Report II.C · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "D. Historical grounding",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "History behind the College",
+     "caption": "Historical grounding: the Golden Bull's seven electors, Poland's royal elections, the gerrymander of 1812, and Arrow's theorem.",
+     "panels": [
+      {
+       "icon": "book",
+       "label": "Golden Bull, 1356"
+      },
+      {
+       "icon": "people",
+       "label": "Seven electors, four win"
+      },
+      {
+       "icon": "crown",
+       "label": "Poland: nobles elect"
+      },
+      {
+       "icon": "map",
+       "label": "Gerrymander, 1812"
+      },
+      {
+       "icon": "scale",
+       "label": "Arrow: no fair rule"
+      }
+     ],
+     "kicker": "Report II.D · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "E. Three interpretations compared",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Three interpretations, one risk each",
+     "caption": "The three compared: the Golden Bull's steamroll risk is low; patronage snowballs; in a referendum the side with more material wins.",
+     "panels": [
+      {
+       "icon": "chess",
+       "label": "Golden Bull: low risk"
+      },
+      {
+       "icon": "key",
+       "label": "Patronage: rich get richer"
+      },
+      {
+       "icon": "people",
+       "label": "Referendum: material wins"
+      }
+     ],
+     "kicker": "Report II.E · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "F. Why the Golden Bull wins",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Why the Golden Bull wins",
+     "caption": "Why the Golden Bull wins: the vote is a chess skill, elections are bounded to a handful a game, and capture redraws the districts.",
+     "panels": [
+      {
+       "icon": "chess",
+       "label": "Chess-native"
+      },
+      {
+       "icon": "scale",
+       "label": "Bounded"
+      },
+      {
+       "icon": "map",
+       "label": "Gerrymandering captured"
+      }
+     ],
+     "kicker": "Report II.F · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "Lab Report III — Balance analysis",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Elections as a defense",
+     "caption": "The big picture of Report Three: elections are bounded, telegraphed and mostly defensive, and Report Six measures each claim.",
+     "panels": [
+      {
+       "icon": "document",
+       "label": "Filed in the middlegame"
+      },
+      {
+       "icon": "arrow",
+       "label": "The opponent replies"
+      },
+      {
+       "icon": "shield",
+       "label": "Calm: the Incumbent wins"
+      },
+      {
+       "icon": "chart",
+       "label": "Measured on 1,400 games"
+      }
+     ],
+     "kicker": "Report III · the big picture"
+    },
+    {
+     "kind": "state",
+     "title": "An election's life",
+     "caption": "UML states of an election: a Writ pending, the count, the crown passing or held, then six turns of Term before the next count.",
+     "states": [
+      {
+       "id": "idle",
+       "label": "No election",
+       "initial": true
+      },
+      {
+       "id": "pend",
+       "label": "Writ pending"
+      },
+      {
+       "id": "count",
+       "label": "The count"
+      },
+      {
+       "id": "moved",
+       "label": "Crown passes"
+      },
+      {
+       "id": "held",
+       "label": "Defeat or failed"
+      },
+      {
+       "id": "term",
+       "label": "Six turns of Term",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "idle",
+       "to": "pend",
+       "label": "Writ"
+      },
+      {
+       "from": "pend",
+       "to": "count",
+       "label": "one reply"
+      },
+      {
+       "from": "count",
+       "to": "moved",
+       "label": "for the Candidate"
+      },
+      {
+       "from": "count",
+       "to": "held",
+       "label": "for the King"
+      },
+      {
+       "from": "moved",
+       "to": "term"
+      },
+      {
+       "from": "held",
+       "to": "term"
+      }
+     ],
+     "kicker": "Report III · UML states: the innermost level"
+    }
+   ]
+  },
+  {
+   "heading": "A. The design questions, answered",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The design questions, answered",
+     "caption": "The design questions: only a Writ starts a vote, it costs a full turn, the opponent gets one reply, and each side votes only in its own.",
+     "panels": [
+      {
+       "icon": "document",
+       "label": "Only a Writ starts it"
+      },
+      {
+       "icon": "clock",
+       "label": "A full turn"
+      },
+      {
+       "icon": "arrow",
+       "label": "One reply"
+      },
+      {
+       "icon": "people",
+       "label": "Own side votes"
+      },
+      {
+       "icon": "box",
+       "label": "Losses earn Writs"
+      }
+     ],
+     "kicker": "Report III.A · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "B. Timing",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Timing: a tempo, like castling",
+     "caption": "Timing: a Writ costs a tempo like castling, gives a ply of warning, is counted before the move, and waits for move 10.",
+     "panels": [
+      {
+       "icon": "clock",
+       "label": "A full turn"
+      },
+      {
+       "icon": "eye",
+       "label": "One ply of warning"
+      },
+      {
+       "icon": "check",
+       "label": "Count, then move"
+      },
+      {
+       "icon": "book",
+       "label": "Peace to move 10"
+      }
+     ],
+     "kicker": "Report III.B · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "C. Exploits found and closed",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Exploits found and closed",
+     "caption": "Exploits closed: re-election, King-to-Queen recycling, a Writ as a check escape, free promotion, and a count that gives check.",
+     "panels": [
+      {
+       "icon": "loop",
+       "label": "Re-election: L1"
+      },
+      {
+       "icon": "crown",
+       "label": "Recycling: L3"
+      },
+      {
+       "icon": "cross",
+       "label": "Check escape: barred"
+      },
+      {
+       "icon": "lock",
+       "label": "Placed pawn: L5"
+      },
+      {
+       "icon": "shield",
+       "label": "Check by count: void"
+      }
+     ],
+     "kicker": "Report III.C · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "D. The incumbency advantage",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The incumbency advantage",
+     "caption": "The incumbency advantage: in a calm position the army backs its King; a count becomes winnable when the King is cut off and hunted.",
+     "panels": [
+      {
+       "icon": "people",
+       "label": "Calm: army near its King"
+      },
+      {
+       "icon": "shield",
+       "label": "The Incumbent wins"
+      },
+      {
+       "icon": "target",
+       "label": "King hunted, cut off"
+      },
+      {
+       "icon": "crown",
+       "label": "Then a count can win"
+      }
+     ],
+     "kicker": "Report III.D · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "E. Gerrymandering is captured, not drawn",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "How the opponent redraws the districts",
+     "caption": "Populist against Populist: 13% of counts failed on an attacked Candidate square, and 22% of voters abstained under intimidation.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "Counts failed: square attacked",
+       "value": 13
+      },
+      {
+       "label": "Voters abstaining",
+       "value": 22
+      }
+     ],
+     "kicker": "Report III.E · test data"
+    }
+   ]
+  },
+  {
+   "heading": "F. The Queen question",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Squares the crown can reach",
+     "caption": "The Queen question: over 121 middlegame positions the crown reached 24.3 squares on average, and 26.9 with Queens allowed.",
+     "unit": "squares",
+     "bars": [
+      {
+       "label": "Queens barred (L4)",
+       "value": 24.3
+      },
+      {
+       "label": "Regency: Queens stand",
+       "value": 26.9,
+       "note": "about 11% more"
+      }
+     ],
+     "kicker": "Report III.F · test data"
+    }
+   ]
+  },
+  {
+   "heading": "Example playthroughs",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Two games played by the engine",
+     "caption": "The big picture of the playthroughs: a four-ply mate no vote could touch, and a 90-ply game with four counts won by the side behind.",
+     "panels": [
+      {
+       "icon": "target",
+       "label": "Four plies: mate"
+      },
+      {
+       "icon": "clock",
+       "label": "No Writ before move 10"
+      },
+      {
+       "icon": "chess",
+       "label": "90 plies, four counts"
+      },
+      {
+       "icon": "trophy",
+       "label": "The side behind won"
+      }
+     ],
+     "kicker": "Example playthroughs · the big picture"
+    },
+    {
+     "kind": "story",
+     "title": "The 90-ply game's four counts",
+     "caption": "The 90-ply game's four counts: a Coronation for d7, Contested for a2 and for c6, and a Defeat for b2.",
+     "panels": [
+      {
+       "icon": "crown",
+       "label": "d7: Coronation"
+      },
+      {
+       "icon": "scale",
+       "label": "a2: Contested"
+      },
+      {
+       "icon": "people",
+       "label": "c6: Contested"
+      },
+      {
+       "icon": "shield",
+       "label": "b2: Defeat"
+      }
+     ],
+     "kicker": "Example playthroughs · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "A. A short game needs no vote",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Fool's Mate needs no vote",
+     "caption": "A short game needs no vote: Fool's Mate is mate in four plies, long before move 10, when the first Writ is allowed.",
+     "panels": [
+      {
+       "icon": "chess",
+       "label": "1. f3 e5"
+      },
+      {
+       "icon": "target",
+       "label": "2. g4 Qh4#"
+      },
+      {
+       "icon": "clock",
+       "label": "Writs wait for move 10"
+      },
+      {
+       "icon": "book",
+       "label": "Every trap still works"
+      }
+     ],
+     "kicker": "Playthrough A · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "B. Populist vs Populist (census run D, seed 4, game 2)",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "Black's first count, for d7",
+     "caption": "UML sequence of the first count: Black files for d7, White's campaign move is 20. e4, and the count crowns the pawn.",
+     "lifelines": [
+      {
+       "id": "black",
+       "label": "Black"
+      },
+      {
+       "id": "count",
+       "label": "the count"
+      },
+      {
+       "id": "white",
+       "label": "White"
+      }
+     ],
+     "messages": [
+      {
+       "from": "black",
+       "to": "count",
+       "label": "19...W@d7"
+      },
+      {
+       "from": "count",
+       "to": "white",
+       "label": "your move"
+      },
+      {
+       "from": "white",
+       "to": "count",
+       "label": "20. e4, the campaign"
+      },
+      {
+       "from": "count",
+       "to": "black",
+       "label": "Commons 3-0, College 7-0",
+       "reply": true
+      },
+      {
+       "from": "count",
+       "to": "black",
+       "label": "Coronation: d7 is King",
+       "reply": true
+      }
+     ],
+     "kicker": "Playthrough B · UML sequence: the innermost level"
+    }
+   ]
+  },
+  {
+   "heading": "Lab Report IV — Implementation plan and architecture",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "What the release is used for",
+     "caption": "UML use cases of the release: two players in Chrome, a developer, a spectator and the Orrery Queue, and what each uses it for.",
+     "system": "Parliament Chess release",
+     "actors": [
+      {
+       "id": "p",
+       "label": "two players",
+       "side": "left"
+      },
+      {
+       "id": "d",
+       "label": "a developer",
+       "side": "left"
+      },
+      {
+       "id": "s",
+       "label": "a spectator",
+       "side": "right"
+      },
+      {
+       "id": "q",
+       "label": "the Orrery Queue",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "play",
+       "label": "Play in Chrome"
+      },
+      {
+       "id": "ai",
+       "label": "Play the AI"
+      },
+      {
+       "id": "train",
+       "label": "Train the value net"
+      },
+      {
+       "id": "watch",
+       "label": "Watch a live game"
+      },
+      {
+       "id": "webm",
+       "label": "Record to WebM"
+      },
+      {
+       "id": "census",
+       "label": "Self-play census"
+      }
+     ],
+     "links": [
+      [
+       "p",
+       "play"
+      ],
+      [
+       "p",
+       "ai"
+      ],
+      [
+       "d",
+       "train"
+      ],
+      [
+       "s",
+       "watch"
+      ],
+      [
+       "s",
+       "webm"
+      ],
+      [
+       "q",
+       "census"
+      ]
+     ],
+     "kicker": "Report IV · UML use cases: the outside"
+    },
+    {
+     "kind": "story",
+     "title": "One codebase, no dependencies",
+     "caption": "The release: one PHP 8 codebase of about 5,100 lines, no third-party code, and all 45 tests passing, perft included.",
+     "panels": [
+      {
+       "icon": "code",
+       "label": "One PHP 8 codebase"
+      },
+      {
+       "icon": "box",
+       "label": "No dependencies"
+      },
+      {
+       "icon": "chess",
+       "label": "One rules engine"
+      },
+      {
+       "icon": "check",
+       "label": "45 tests pass"
+      }
+     ],
+     "kicker": "Report IV · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "A. Architecture",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Every path runs through Position",
+     "caption": "UML components of the architecture: the browser, the AI, the census and the film all ask the same Position class.",
+     "parts": [
+      {
+       "id": "client",
+       "label": "canvas client",
+       "sub": "app.js"
+      },
+      {
+       "id": "api",
+       "label": "JSON API",
+       "sub": "Api.php"
+      },
+      {
+       "id": "ai",
+       "label": "AI",
+       "sub": "Search.php"
+      },
+      {
+       "id": "census",
+       "label": "census, demos",
+       "sub": "Orrery planner"
+      },
+      {
+       "id": "film",
+       "label": "the film",
+       "sub": "Manim"
+      },
+      {
+       "id": "pos",
+       "label": "Position",
+       "sub": "the rules"
+      }
+     ],
+     "links": [
+      {
+       "from": "client",
+       "to": "api",
+       "label": "moves"
+      },
+      {
+       "from": "api",
+       "to": "pos",
+       "label": "play"
+      },
+      {
+       "from": "ai",
+       "to": "pos",
+       "label": "legal moves"
+      },
+      {
+       "from": "census",
+       "to": "pos",
+       "label": "self-play"
+      },
+      {
+       "from": "film",
+       "to": "pos",
+       "label": "the example"
+      }
+     ],
+     "system": "one rules engine",
+     "kicker": "Report IV.A · UML components: two levels in"
+    }
+   ],
+   "after": "Every path runs through the same"
+  },
+  {
+   "heading": "B. Modules",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Lines in the largest modules",
+     "caption": "The largest modules by lines: the Position class holds 851 of the codebase's about 5,100, and the client 797.",
+     "unit": "lines",
+     "bars": [
+      {
+       "label": "Position.php",
+       "value": 851
+      },
+      {
+       "label": "app.js",
+       "value": 797
+      },
+      {
+       "label": "Game.php",
+       "value": 346
+      },
+      {
+       "label": "Api.php",
+       "value": 341
+      },
+      {
+       "label": "Evaluator.php",
+       "value": 301
+      },
+      {
+       "label": "Orrery planner, keeper",
+       "value": 289
+      },
+      {
+       "label": "Search.php",
+       "value": 248
+      },
+      {
+       "label": "KnownSpace.php",
+       "value": 208
+      }
+     ],
+     "kicker": "Report IV.B · test data"
+    }
+   ]
+  },
+  {
+   "heading": "C. Verification",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Verification",
+     "caption": "Verification: perft matches FIDE, 197,281 nodes at depth 4 in 0.08 seconds; rules tests cover every outcome; the client was tried in Chrome.",
+     "panels": [
+      {
+       "icon": "chess",
+       "label": "Perft: FIDE counts"
+      },
+      {
+       "icon": "check",
+       "label": "Every outcome tested"
+      },
+      {
+       "icon": "list",
+       "label": "Every Ledger rule"
+      },
+      {
+       "icon": "computer",
+       "label": "Chrome: lobby to replay"
+      }
+     ],
+     "kicker": "Report IV.C · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "D. Observability and recordings",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Every game is its own proof",
+     "caption": "Observability: every game is a JSON recording that replays itself, a PCN file, a watch link, and a WebM from the canvas.",
+     "panels": [
+      {
+       "icon": "document",
+       "label": "JSON recording"
+      },
+      {
+       "icon": "loop",
+       "label": "Rebuilt by replay"
+      },
+      {
+       "icon": "book",
+       "label": "PCN: PGN plus Writs"
+      },
+      {
+       "icon": "eye",
+       "label": "Watch links"
+      },
+      {
+       "icon": "film",
+       "label": "WebM from the canvas"
+      }
+     ],
+     "kicker": "Report IV.D · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "E. Build order",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The build order",
+     "caption": "UML activity of the build order: rules first, then search, the server, the Orrery planner and census, training, and the film.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Rules engine, tests",
+       "kind": "start"
+      },
+      {
+       "id": "search",
+       "label": "Search and the book",
+       "kind": "action"
+      },
+      {
+       "id": "server",
+       "label": "Server and client",
+       "kind": "action"
+      },
+      {
+       "id": "plan",
+       "label": "Planner and census",
+       "kind": "action"
+      },
+      {
+       "id": "train",
+       "label": "Value-net training",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "The Manim film",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "search"
+      },
+      {
+       "from": "search",
+       "to": "server"
+      },
+      {
+       "from": "server",
+       "to": "plan"
+      },
+      {
+       "from": "plan",
+       "to": "train"
+      },
+      {
+       "from": "train",
+       "to": "e"
+      }
+     ],
+     "kicker": "Report IV.E · UML activity: one level in"
+    }
+   ]
+  },
+  {
+   "heading": "F. Running it",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Four commands",
+     "caption": "Running it: serve on port 8080, run the 45 tests, play the demo reel, and train the value net, one command each.",
+     "panels": [
+      {
+       "icon": "server",
+       "label": "Serve on 8080"
+      },
+      {
+       "icon": "check",
+       "label": "Run 45 tests"
+      },
+      {
+       "icon": "film",
+       "label": "The demo reel"
+      },
+      {
+       "icon": "brain",
+       "label": "Train the net"
+      }
+     ],
+     "kicker": "Report IV.F · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "Lab Report V — The AI: Book-Return Search and the value net",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The parts of the medium player",
+     "caption": "UML components of the AI: the book, a two-ply alpha-beta search with quiescence, the hand evaluation, and the count run exactly.",
+     "parts": [
+      {
+       "id": "book",
+       "label": "opening book",
+       "sub": "SQLite B-tree"
+      },
+      {
+       "id": "ab",
+       "label": "alpha-beta",
+       "sub": "2 plies"
+      },
+      {
+       "id": "q",
+       "label": "quiescence",
+       "sub": "captures only"
+      },
+      {
+       "id": "eval",
+       "label": "hand evaluation",
+       "sub": "Evaluator.php"
+      },
+      {
+       "id": "count",
+       "label": "the count, run",
+       "sub": "on a copy"
+      }
+     ],
+     "links": [
+      {
+       "from": "book",
+       "to": "ab",
+       "label": "book moves"
+      },
+      {
+       "from": "ab",
+       "to": "q",
+       "label": "leaves"
+      },
+      {
+       "from": "q",
+       "to": "eval",
+       "label": "score"
+      },
+      {
+       "from": "ab",
+       "to": "count",
+       "label": "pending Writs"
+      }
+     ],
+     "system": "Book-Return Search",
+     "kicker": "Report V · UML components: two levels in"
+    },
+    {
+     "kind": "story",
+     "title": "A net that learns but does not yet help",
+     "caption": "The value net trains in 10 seconds and edges past material on unseen games, but it does not yet make the player stronger.",
+     "panels": [
+      {
+       "icon": "brain",
+       "label": "Trains in 10 seconds"
+      },
+      {
+       "icon": "chart",
+       "label": "Edges past material"
+      },
+      {
+       "icon": "cross",
+       "label": "Not stronger in play"
+      },
+      {
+       "icon": "check",
+       "label": "Hand evaluation ships"
+      }
+     ],
+     "kicker": "Report V · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "A. Book-Return Search",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "Book-Return Search",
+     "caption": "UML activity of Book-Return Search: play from the book while the position is in it; otherwise search, blending known leaves back.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Position to move",
+       "kind": "start"
+      },
+      {
+       "id": "inbook",
+       "label": "In the book?",
+       "kind": "decision"
+      },
+      {
+       "id": "book",
+       "label": "Play a book move",
+       "kind": "action"
+      },
+      {
+       "id": "search",
+       "label": "Search 2 plies",
+       "kind": "action",
+       "sub": "quiescence, checks"
+      },
+      {
+       "id": "blend",
+       "label": "Blend known leaves",
+       "kind": "action",
+       "sub": "back to the tree"
+      },
+      {
+       "id": "e",
+       "label": "Move played",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "inbook"
+      },
+      {
+       "from": "inbook",
+       "to": "book",
+       "label": "yes"
+      },
+      {
+       "from": "inbook",
+       "to": "search",
+       "label": "no"
+      },
+      {
+       "from": "search",
+       "to": "blend"
+      },
+      {
+       "from": "book",
+       "to": "e"
+      },
+      {
+       "from": "blend",
+       "to": "e"
+      }
+     ],
+     "kicker": "Report V.A · UML activity: one level in"
+    }
+   ],
+   "after": "1. **The book.**"
+  },
+  {
+   "heading": "B. Elections inside the search",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Elections inside the search",
+     "caption": "Elections inside the search: Writ, reply and count are all seen at depth 2, and a count pending at a leaf is run on a copy.",
+     "panels": [
+      {
+       "icon": "document",
+       "label": "Writ at ply 1"
+      },
+      {
+       "icon": "arrow",
+       "label": "Reply at ply 2"
+      },
+      {
+       "icon": "check",
+       "label": "The count resolves"
+      },
+      {
+       "icon": "computer",
+       "label": "Pending: run on a copy"
+      }
+     ],
+     "kicker": "Report V.B · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "C. The value network",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The first value net",
+     "caption": "UML components of the first value net: 908 sparse inputs, 32 clipped units and a tanh output, trained toward a blended target.",
+     "parts": [
+      {
+       "id": "in",
+       "label": "908 binary features",
+       "sub": "about 35 on"
+      },
+      {
+       "id": "hid",
+       "label": "32 hidden units",
+       "sub": "clipped ReLU"
+      },
+      {
+       "id": "out",
+       "label": "tanh output",
+       "sub": "White's result"
+      },
+      {
+       "id": "tgt",
+       "label": "training target",
+       "sub": "result and search"
+      }
+     ],
+     "links": [
+      {
+       "from": "in",
+       "to": "hid",
+       "label": "35 x 32 ops"
+      },
+      {
+       "from": "hid",
+       "to": "out"
+      },
+      {
+       "from": "tgt",
+       "to": "out",
+       "label": "SGD, 8 epochs"
+      }
+     ],
+     "system": "the value net",
+     "formulas": [
+      [
+       "y = 0.7 × R + 0.3 × tanh(S / 400)",
+       "the target: game result R, search score S"
+      ]
+     ],
+     "kicker": "Report V.C · UML components: two levels in"
+    }
+   ]
+  },
+  {
+   "heading": "D. Does the net make the player stronger?",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The first net against plain Medium",
+     "caption": "Against plain Medium, the net at a 35% blend scored 0.285 and at 15% 0.410: the first clearly weaker, the second no better.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "35% blend",
+       "value": 0.285,
+       "note": "0.203 to 0.367"
+      },
+      {
+       "label": "15% blend, clamped",
+       "value": 0.41,
+       "note": "0.320 to 0.500"
+      }
+     ],
+     "ref": {
+      "value": 0.5,
+      "label": "level"
+     },
+     "kicker": "Report V.D · test data"
+    }
+   ]
+  },
+  {
+   "heading": "Lab Report VI — Orrery Queue: demo reel and balance census",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Game length in each census run",
+     "caption": "Game length in each census run: 122.3 plies with elections off, and 124.0 to 135.7 with them on.",
+     "unit": "plies",
+     "bars": [
+      {
+       "label": "A, elections off",
+       "value": 122.3,
+       "note": "122.3"
+      },
+      {
+       "label": "B, Whig vs Whig",
+       "value": 124.0,
+       "note": "124.0"
+      },
+      {
+       "label": "C, Populist vs Monarchist",
+       "value": 135.7,
+       "note": "135.7"
+      },
+      {
+       "label": "D, Populist vs Populist",
+       "value": 130.6,
+       "note": "130.6"
+      },
+      {
+       "label": "E, Regency",
+       "value": 132.7,
+       "note": "132.7"
+      }
+     ],
+     "kicker": "Report VI · test data"
+    },
+    {
+     "kind": "component",
+     "title": "The census on the Orrery Queue",
+     "caption": "UML components of the census: the plan's 350 jobs run by the local keeper, their recordings, and the analysis drawn from them.",
+     "parts": [
+      {
+       "id": "plan",
+       "label": "plan.json",
+       "sub": "350 jobs"
+      },
+      {
+       "id": "keeper",
+       "label": "local keeper",
+       "sub": "6 to 7 lanes"
+      },
+      {
+       "id": "jobs",
+       "label": "a job",
+       "sub": "4 games"
+      },
+      {
+       "id": "rec",
+       "label": "recordings",
+       "sub": "JSON, PCN"
+      },
+      {
+       "id": "ana",
+       "label": "analysis",
+       "sub": "docs/data"
+      }
+     ],
+     "links": [
+      {
+       "from": "plan",
+       "to": "keeper",
+       "label": "jobs"
+      },
+      {
+       "from": "keeper",
+       "to": "jobs",
+       "label": "runs"
+      },
+      {
+       "from": "jobs",
+       "to": "rec",
+       "label": "games"
+      },
+      {
+       "from": "rec",
+       "to": "ana",
+       "label": "counts"
+      }
+     ],
+     "system": "orrery/census",
+     "kicker": "Report VI · UML components: two levels in"
+    }
+   ]
+  },
+  {
+   "heading": "A. The queues",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Two queues, no failures",
+     "caption": "The queues: 10 demo jobs and 350 census jobs, run by the local keeper in about 20 minutes with no failed job.",
+     "panels": [
+      {
+       "icon": "queue",
+       "label": "demos: 10 jobs"
+      },
+      {
+       "icon": "queue",
+       "label": "census: 350 jobs"
+      },
+      {
+       "icon": "computer",
+       "label": "6 to 7 lanes, 20 min"
+      },
+      {
+       "icon": "check",
+       "label": "0 failed jobs"
+      }
+     ],
+     "kicker": "Report VI.A · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "B. Demo reel",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Plies in the demo games",
+     "caption": "Plies in the first eight demo games, from Fool's Mate in 4 to Medium against Medium in 145.",
+     "unit": "plies",
+     "bars": [
+      {
+       "label": "01 Fool's Mate",
+       "value": 4
+      },
+      {
+       "label": "02 Scholar's Mate",
+       "value": 7
+      },
+      {
+       "label": "03 Escape in the campaign",
+       "value": 63
+      },
+      {
+       "label": "04 Pawn to Crown",
+       "value": 45
+      },
+      {
+       "label": "05 College overrules",
+       "value": 43
+      },
+      {
+       "label": "06 Royal Swap",
+       "value": 53
+      },
+      {
+       "label": "07 Disqualified",
+       "value": 25
+      },
+      {
+       "label": "08 Medium vs Medium",
+       "value": 145
+      }
+     ],
+     "kicker": "Report VI.B · test data"
+    }
+   ]
+  },
+  {
+   "heading": "C. Census",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Writs filed per game",
+     "caption": "Writs per game in each run: none with elections off, 0.70 for Whigs, and 2.33 for Populists against Populists.",
+     "unit": "Writs",
+     "bars": [
+      {
+       "label": "A, elections off",
+       "value": 0
+      },
+      {
+       "label": "B, Whig vs Whig",
+       "value": 0.7
+      },
+      {
+       "label": "C, Populist vs Monarchist",
+       "value": 1.49
+      },
+      {
+       "label": "D, Populist vs Populist",
+       "value": 2.33
+      },
+      {
+       "label": "E, Regency",
+       "value": 2.35
+      }
+     ],
+     "kicker": "Report VI.C · test data"
+    }
+   ],
+   "after": "| A | Medium vs Medium"
+  },
+  {
+   "heading": "D. Who comes back?",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Who comes back",
+     "caption": "Who comes back: the side 2 or more pawns behind at move 20 scored about a fifth of the points in every run.",
+     "panels": [
+      {
+       "icon": "chart",
+       "label": "2 pawns behind at move 20"
+      },
+      {
+       "icon": "scale",
+       "label": "About a fifth of the points"
+      },
+      {
+       "icon": "cross",
+       "label": "No comeback measured"
+      },
+      {
+       "icon": "people",
+       "label": "Next: human playtests"
+      }
+     ],
+     "kicker": "Report VI.D · the big picture"
+    }
+   ],
+   "after": "The side 2 or more pawns behind"
+  },
+  {
+   "heading": "E. Findings the census surfaced",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Counts that moved the crown",
+     "caption": "The crown moves: 58% of Whig counts and 73% of Populist counts moved the crown, nearly always to a pawn.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "Whig counts",
+       "value": 58
+      },
+      {
+       "label": "Populist counts",
+       "value": 73
+      }
+     ],
+     "kicker": "Report VI.E · test data"
+    }
+   ]
+  },
+  {
+   "heading": "Lab Report VII — The film, conclusions and future work",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The film, the findings, the open question",
+     "caption": "The big picture of Report Seven: a 91-second film, a rule set that is coherent and leaves chess intact, and one question still open.",
+     "panels": [
+      {
+       "icon": "film",
+       "label": "A 91-second film"
+      },
+      {
+       "icon": "check",
+       "label": "Rules coherent, closed"
+      },
+      {
+       "icon": "scale",
+       "label": "Chess left intact"
+      },
+      {
+       "icon": "search",
+       "label": "Catch-up still open"
+      }
+     ],
+     "kicker": "Report VII · the big picture"
+    },
+    {
+     "kind": "activity",
+     "title": "From the evidence to the next test",
+     "caption": "UML activity of what comes next: the comeback was not measured at two plies, so human playtests or a stronger search are the next test.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Census evidence",
+       "kind": "start"
+      },
+      {
+       "id": "q",
+       "label": "Comeback measured?",
+       "kind": "decision"
+      },
+      {
+       "id": "done",
+       "label": "Report the effect",
+       "kind": "action"
+      },
+      {
+       "id": "people",
+       "label": "Human playtests",
+       "kind": "action"
+      },
+      {
+       "id": "deep",
+       "label": "A stronger search",
+       "kind": "action",
+       "sub": "3 plies"
+      },
+      {
+       "id": "e",
+       "label": "The next test",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "q"
+      },
+      {
+       "from": "q",
+       "to": "done",
+       "label": "yes"
+      },
+      {
+       "from": "q",
+       "to": "people",
+       "label": "no"
+      },
+      {
+       "from": "q",
+       "to": "deep",
+       "label": "no"
+      },
+      {
+       "from": "done",
+       "to": "e"
+      },
+      {
+       "from": "people",
+       "to": "e"
+      },
+      {
+       "from": "deep",
+       "to": "e"
+      }
+     ],
+     "kicker": "Report VII · UML activity: one level in"
+    }
+   ]
+  },
+  {
+   "heading": "A. The film",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "How the film is made",
+     "caption": "UML components of the film: a render script runs Manim, which reads the census files at render time, so the film never drifts from the data.",
+     "parts": [
+      {
+       "id": "sh",
+       "label": "film/render.sh"
+      },
+      {
+       "id": "manim",
+       "label": "Manim 0.22.1",
+       "sub": "text and shapes"
+      },
+      {
+       "id": "census",
+       "label": "census files",
+       "sub": "read at render"
+      },
+      {
+       "id": "mp4",
+       "label": "parliament_chess.mp4",
+       "sub": "91.3 s, 1080p"
+      }
+     ],
+     "links": [
+      {
+       "from": "sh",
+       "to": "manim",
+       "label": "runs"
+      },
+      {
+       "from": "census",
+       "to": "manim",
+       "label": "the evidence chart"
+      },
+      {
+       "from": "manim",
+       "to": "mp4",
+       "label": "renders"
+      }
+     ],
+     "system": "the film",
+     "kicker": "Report VII.A · UML components: two levels in"
+    }
+   ]
+  },
+  {
+   "heading": "B. Conclusions",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Five conclusions",
+     "caption": "The conclusions: coherent and closed, not upside down, contestable; the catch-up is unproven, and the first net does not yet help.",
+     "panels": [
+      {
+       "icon": "check",
+       "label": "Coherent, closed"
+      },
+      {
+       "icon": "scale",
+       "label": "Not upside down"
+      },
+      {
+       "icon": "eye",
+       "label": "Contestable"
+      },
+      {
+       "icon": "cross",
+       "label": "Catch-up unproven"
+      },
+      {
+       "icon": "brain",
+       "label": "Net: not yet"
+      }
+     ],
+     "kicker": "Report VII.B · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "C. Future work",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Future work",
+     "caption": "Future work: human playtests, a defensive Writ heuristic, a better net, pushed updates, and the census on the Orrery fleet.",
+     "panels": [
+      {
+       "icon": "people",
+       "label": "Human playtests"
+      },
+      {
+       "icon": "shield",
+       "label": "Defensive Writs"
+      },
+      {
+       "icon": "brain",
+       "label": "A better net"
+      },
+      {
+       "icon": "network",
+       "label": "Census on the fleet"
+      }
+     ],
+     "kicker": "Report VII.C · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "Lab Report VIII — GPU training and generation timing",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Correct the program, do not replace it",
+     "caption": "The big picture of Report Eight: a net that corrects the hand evaluation plays level with Medium; one that replaces it scored 0.035.",
+     "panels": [
+      {
+       "icon": "brain",
+       "label": "Net corrects the evaluation"
+      },
+      {
+       "icon": "scale",
+       "label": "Level with Medium"
+      },
+      {
+       "icon": "cross",
+       "label": "Replacing it: 0.035"
+      },
+      {
+       "icon": "disk",
+       "label": "Data is the limit"
+      }
+     ],
+     "kicker": "Report VIII · the big picture"
+    },
+    {
+     "kind": "component",
+     "title": "Teacher and student",
+     "caption": "UML components of the second net: Sensors feed a student that learns a depth-3 teacher's scores, with a correction head and a policy head.",
+     "parts": [
+      {
+       "id": "sens",
+       "label": "Sensors",
+       "sub": "1,203 inputs"
+      },
+      {
+       "id": "teach",
+       "label": "teacher",
+       "sub": "depth-3 search"
+      },
+      {
+       "id": "stud",
+       "label": "student net",
+       "sub": "128 then 32 units"
+      },
+      {
+       "id": "val",
+       "label": "correction head",
+       "sub": "to the hand eval"
+      },
+      {
+       "id": "pol",
+       "label": "policy head",
+       "sub": "orders moves"
+      },
+      {
+       "id": "g",
+       "label": "gauntlet",
+       "sub": "CPU lanes"
+      }
+     ],
+     "links": [
+      {
+       "from": "sens",
+       "to": "stud",
+       "label": "inputs"
+      },
+      {
+       "from": "teach",
+       "to": "stud",
+       "label": "value, move scores"
+      },
+      {
+       "from": "stud",
+       "to": "val"
+      },
+      {
+       "from": "stud",
+       "to": "pol"
+      },
+      {
+       "from": "val",
+       "to": "g",
+       "label": "challenger"
+      },
+      {
+       "from": "pol",
+       "to": "g"
+      }
+     ],
+     "system": "one generation",
+     "kicker": "Report VIII · UML components: two levels in"
+    }
+   ]
+  },
+  {
+   "heading": "A. What deeper search costs",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Labels per CPU lane-hour, by depth",
+     "caption": "What depth costs: a CPU lane labels 648,000 positions an hour at 1 ply and 4,700 at 4 plies.",
+     "unit": "per hour",
+     "bars": [
+      {
+       "label": "1 ply",
+       "value": 648000
+      },
+      {
+       "label": "2 plies",
+       "value": 127000
+      },
+      {
+       "label": "3 plies",
+       "value": 20500
+      },
+      {
+       "label": "4 plies",
+       "value": 4700
+      }
+     ],
+     "kicker": "Report VIII.A · test data"
+    }
+   ]
+  },
+  {
+   "heading": "B. What the research says",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "What the research says",
+     "caption": "The research: the last PyTorch for Pascal, a residual correction over a replacement, per-move targets, threat inputs, search-score targets.",
+     "panels": [
+      {
+       "icon": "gpu",
+       "label": "Pascal: torch 2.14.1"
+      },
+      {
+       "icon": "wrench",
+       "label": "Correct, don't replace"
+      },
+      {
+       "icon": "list",
+       "label": "Per-move targets"
+      },
+      {
+       "icon": "eye",
+       "label": "Lookahead inputs"
+      },
+      {
+       "icon": "target",
+       "label": "Search-score targets"
+      }
+     ],
+     "kicker": "Report VIII.B · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "C. The method",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "One generation, the method",
+     "caption": "UML activity of the method: sense, label with a depth-3 teacher, train the student, play the gauntlet, elect only a clear winner.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Sample positions",
+       "kind": "start"
+      },
+      {
+       "id": "sens",
+       "label": "Sensors: 1,203 inputs",
+       "kind": "action"
+      },
+      {
+       "id": "teach",
+       "label": "Teacher: depth 3",
+       "kind": "action",
+       "sub": "CPU lanes"
+      },
+      {
+       "id": "train",
+       "label": "Train the student",
+       "kind": "action",
+       "sub": "a GPU lane"
+      },
+      {
+       "id": "g",
+       "label": "Gauntlet",
+       "kind": "action",
+       "sub": "CPU lanes"
+      },
+      {
+       "id": "q",
+       "label": "Wins by two SE?",
+       "kind": "decision"
+      },
+      {
+       "id": "yes",
+       "label": "Elected",
+       "kind": "action"
+      },
+      {
+       "id": "no",
+       "label": "Not elected",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Next generation",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "sens"
+      },
+      {
+       "from": "sens",
+       "to": "teach"
+      },
+      {
+       "from": "teach",
+       "to": "train"
+      },
+      {
+       "from": "train",
+       "to": "g"
+      },
+      {
+       "from": "g",
+       "to": "q"
+      },
+      {
+       "from": "q",
+       "to": "yes",
+       "label": "yes"
+      },
+      {
+       "from": "q",
+       "to": "no",
+       "label": "no"
+      },
+      {
+       "from": "yes",
+       "to": "e"
+      },
+      {
+       "from": "no",
+       "to": "e"
+      }
+     ],
+     "kicker": "Report VIII.C · UML activity: one level in"
+    }
+   ]
+  },
+  {
+   "heading": "D. Generation 1 on one machine",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Generation 1's lane-seconds",
+     "caption": "Generation 1 on one machine: labeling took 11,106 lane-seconds, training 24, the gauntlet 1,633; the wall clock read 32 minutes.",
+     "unit": "lane-s",
+     "bars": [
+      {
+       "label": "Label 18,602 positions",
+       "value": 11106,
+       "note": "87%"
+      },
+      {
+       "label": "Train, 12 epochs",
+       "value": 24,
+       "note": "0.2%"
+      },
+      {
+       "label": "Gauntlet, 100 games",
+       "value": 1633,
+       "note": "13%"
+      }
+     ],
+     "kicker": "Report VIII.D · test data"
+    }
+   ]
+  },
+  {
+   "heading": "E. Which way of using a net helps?",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Replace the evaluation, or correct it",
+     "caption": "Against plain Medium, the net that replaced the evaluation scored 0.035; the residual net, from half the labels, 0.450.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "Net replaces the evaluation",
+       "value": 0.035
+      },
+      {
+       "label": "Residual net corrects it",
+       "value": 0.45
+      }
+     ],
+     "ref": {
+      "value": 0.5,
+      "label": "level"
+     },
+     "kicker": "Report VIII.E · test data"
+    }
+   ],
+   "after": "The residual net is the only one level"
+  },
+  {
+   "heading": "F. Next",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Next, after Report Eight",
+     "caption": "Next: ten times the labels on the fleet, training on a Pascal card, the teacher out of PHP, and pretraining on standard chess.",
+     "panels": [
+      {
+       "icon": "network",
+       "label": "10 times the labels"
+      },
+      {
+       "icon": "gpu",
+       "label": "Train on Pascal"
+      },
+      {
+       "icon": "code",
+       "label": "Teacher out of PHP"
+      },
+      {
+       "icon": "book",
+       "label": "Pretrain on chess"
+      }
+     ],
+     "kicker": "Report VIII.F · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "Lab Report IX — Parliament Chess in the Orrery Queue",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "A third project on the fleet",
+     "caption": "The big picture of Report Nine: Parliament Chess joins treadcore and crucible on the grove fleet; its first label job made 886 labels in 141 seconds.",
+     "panels": [
+      {
+       "icon": "network",
+       "label": "Third project on grove"
+      },
+      {
+       "icon": "check",
+       "label": "886 labels in 141 s"
+      },
+      {
+       "icon": "shield",
+       "label": "treadcore guarded"
+      },
+      {
+       "icon": "cross",
+       "label": "No job failed"
+      }
+     ],
+     "kicker": "Report IX · the big picture"
+    },
+    {
+     "kind": "component",
+     "title": "One planner command for three projects",
+     "caption": "UML components of Report Nine: one planner command asks treadcore's planner and Parliament's, and the keeper sends Parliament's jobs to lanes.",
+     "parts": [
+      {
+       "id": "keeper",
+       "label": "grove keeper"
+      },
+      {
+       "id": "multi",
+       "label": "multi.py",
+       "sub": "one command"
+      },
+      {
+       "id": "tc",
+       "label": "treadcore planner"
+      },
+      {
+       "id": "pc",
+       "label": "Parliament planner",
+       "sub": "grove's contract"
+      },
+      {
+       "id": "php",
+       "label": "PHP lanes",
+       "sub": "label, gauntlet"
+      },
+      {
+       "id": "cuda",
+       "label": "CUDA lanes",
+       "sub": "training"
+      },
+      {
+       "id": "console",
+       "label": "Orrery console",
+       "sub": "projects.rs"
+      }
+     ],
+     "links": [
+      {
+       "from": "keeper",
+       "to": "multi",
+       "label": "plan"
+      },
+      {
+       "from": "multi",
+       "to": "tc",
+       "label": "as before"
+      },
+      {
+       "from": "multi",
+       "to": "pc",
+       "label": "chess jobs"
+      },
+      {
+       "from": "keeper",
+       "to": "php"
+      },
+      {
+       "from": "keeper",
+       "to": "cuda"
+      },
+      {
+       "from": "console",
+       "to": "keeper",
+       "label": "status"
+      }
+     ],
+     "system": "the grove fleet",
+     "kicker": "Report IX · UML components: two levels in"
+    }
+   ]
+  },
+  {
+   "heading": "A. What changed, and where",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "What changed, and where",
+     "caption": "What changed: the chess planner, orrery's multi-project planner, the console's card, grove's configuration, and a keeper restart.",
+     "panels": [
+      {
+       "icon": "code",
+       "label": "Chess: grove's contract"
+      },
+      {
+       "icon": "gear",
+       "label": "multi.py: one planner"
+      },
+      {
+       "icon": "computer",
+       "label": "Console: a card"
+      },
+      {
+       "icon": "document",
+       "label": "config.json: php lanes"
+      },
+      {
+       "icon": "loop",
+       "label": "Keeper restarted"
+      }
+     ],
+     "kicker": "Report IX.A · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "B. Guarding treadcore",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Guarding treadcore",
+     "caption": "Guarding treadcore: a breaker that stops all work, every command tried by hand first, a low-water limit, isolation, and no system changes.",
+     "panels": [
+      {
+       "icon": "lightning",
+       "label": "Breaker: 5 failures"
+      },
+      {
+       "icon": "wrench",
+       "label": "Tried by hand first"
+      },
+      {
+       "icon": "queue",
+       "label": "At most 2 waiting"
+      },
+      {
+       "icon": "shield",
+       "label": "Planner failures isolated"
+      },
+      {
+       "icon": "lock",
+       "label": "No system changes"
+      }
+     ],
+     "kicker": "Report IX.B · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "C. The fleet as found",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The fleet as found",
+     "caption": "The fleet as found: three Alpine machines with PHP and no GPU, three Linux machines with GTX cards and no PHP, and the macmini with neither.",
+     "panels": [
+      {
+       "icon": "server",
+       "label": "Alpine: PHP 8.5.13"
+      },
+      {
+       "icon": "gpu",
+       "label": "Linux: GTX, no PHP"
+      },
+      {
+       "icon": "laptop",
+       "label": "macmini: neither"
+      },
+      {
+       "icon": "check",
+       "label": "PHP lanes for Parliament"
+      }
+     ],
+     "kicker": "Report IX.C · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "D. First measurements on the fleet",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "First measurements on the fleet",
+     "caption": "First fleet measurements: tests in 1.1 seconds, GPU setup in 489 and 417, training in 27, and a label job in 141.",
+     "unit": "s",
+     "bars": [
+      {
+       "label": "Setup and 42 tests",
+       "value": 1.1
+      },
+      {
+       "label": "GPU setup, calber",
+       "value": 489
+      },
+      {
+       "label": "GPU setup, boburner",
+       "value": 417
+      },
+      {
+       "label": "Training, 12 epochs",
+       "value": 27
+      },
+      {
+       "label": "Label job, 886 labels",
+       "value": 141
+      }
+     ],
+     "kicker": "Report IX.D · test data"
+    }
+   ]
+  },
+  {
+   "heading": "E. Rollback",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The rollback",
+     "caption": "UML activity of the rollback: pause from the console or the command line, or restore the saved configuration and restart the keeper.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Parliament on grove",
+       "kind": "start"
+      },
+      {
+       "id": "q",
+       "label": "Pause or remove?",
+       "kind": "decision"
+      },
+      {
+       "id": "pause",
+       "label": "Pause the project",
+       "kind": "action",
+       "sub": "console"
+      },
+      {
+       "id": "restore",
+       "label": "Restore config.json",
+       "kind": "action",
+       "sub": "the backup"
+      },
+      {
+       "id": "restart",
+       "label": "Restart the keeper",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "treadcore unaffected",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "q"
+      },
+      {
+       "from": "q",
+       "to": "pause",
+       "label": "pause"
+      },
+      {
+       "from": "q",
+       "to": "restore",
+       "label": "remove"
+      },
+      {
+       "from": "restore",
+       "to": "restart"
+      },
+      {
+       "from": "pause",
+       "to": "e"
+      },
+      {
+       "from": "restart",
+       "to": "e"
+      }
+     ],
+     "kicker": "Report IX.E · UML activity: one level in"
+    }
+   ]
+  },
+  {
+   "heading": "F. Open",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Open after Report Nine",
+     "caption": "Open at Report Nine: generations 2 and 3 to run, four more lanes waiting on package installs, and the roster's one capability.",
+     "panels": [
+      {
+       "icon": "queue",
+       "label": "g002, then g003"
+      },
+      {
+       "icon": "computer",
+       "label": "Four more PHP lanes"
+      },
+      {
+       "icon": "lock",
+       "label": "Needs package installs"
+      },
+      {
+       "icon": "gpu",
+       "label": "Training on CUDA lanes"
+      }
+     ],
+     "kicker": "Report IX.F · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "Lab Report X — Teaching the net to govern",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Win, and govern",
+     "caption": "The big picture of Report Ten: a net is elected only if it wins and governs; it starts as the program and grows without forgetting.",
+     "panels": [
+      {
+       "icon": "trophy",
+       "label": "Beat the champion"
+      },
+      {
+       "icon": "crown",
+       "label": "And hold an election"
+      },
+      {
+       "icon": "code",
+       "label": "Starts as the program"
+      },
+      {
+       "icon": "arrow",
+       "label": "Grows, forgets nothing"
+      }
+     ],
+     "kicker": "Report X · the big picture"
+    },
+    {
+     "kind": "activity",
+     "title": "The election gate",
+     "caption": "UML activity of the gate: a challenger is elected only if z is over 2 and its gauntlet reached at least one election.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Gauntlet played",
+       "kind": "start"
+      },
+      {
+       "id": "z",
+       "label": "z over 2?",
+       "kind": "decision"
+      },
+      {
+       "id": "weak",
+       "label": "Not elected",
+       "kind": "action",
+       "sub": "not stronger"
+      },
+      {
+       "id": "el",
+       "label": "Elections at the bar?",
+       "kind": "decision"
+      },
+      {
+       "id": "nogov",
+       "label": "Refused",
+       "kind": "action",
+       "sub": "does not govern"
+      },
+      {
+       "id": "win",
+       "label": "Elected champion",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Next generation",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "z"
+      },
+      {
+       "from": "z",
+       "to": "weak",
+       "label": "no"
+      },
+      {
+       "from": "z",
+       "to": "el",
+       "label": "yes"
+      },
+      {
+       "from": "el",
+       "to": "nogov",
+       "label": "no"
+      },
+      {
+       "from": "el",
+       "to": "win",
+       "label": "yes"
+      },
+      {
+       "from": "weak",
+       "to": "e"
+      },
+      {
+       "from": "nogov",
+       "to": "e"
+      },
+      {
+       "from": "win",
+       "to": "e"
+      }
+     ],
+     "kicker": "Report X · UML activity: one level in"
+    }
+   ]
+  },
+  {
+   "heading": "A. What changed, and the check each passed",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "From champion to challenger",
+     "caption": "UML activity of a generation after Report Ten: grow the champion, label with cookies, train with the window and the result, play on pinned code.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "The champion's net",
+       "kind": "start"
+      },
+      {
+       "id": "grow",
+       "label": "Grow it wider",
+       "kind": "action",
+       "sub": "new units: 0"
+      },
+      {
+       "id": "label",
+       "label": "Label, with cookies",
+       "kind": "action",
+       "sub": "sound Writs"
+      },
+      {
+       "id": "train",
+       "label": "Train",
+       "kind": "action",
+       "sub": "window, rho"
+      },
+      {
+       "id": "g",
+       "label": "Gauntlet",
+       "kind": "action",
+       "sub": "pinned code"
+      },
+      {
+       "id": "e",
+       "label": "The gate decides",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "grow"
+      },
+      {
+       "from": "grow",
+       "to": "label"
+      },
+      {
+       "from": "label",
+       "to": "train"
+      },
+      {
+       "from": "train",
+       "to": "g"
+      },
+      {
+       "from": "g",
+       "to": "e"
+      }
+     ],
+     "kicker": "Report X.A · UML activity: one level in"
+    }
+   ],
+   "after": "| The election gate"
+  },
+  {
+   "heading": "B. Who votes",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The count for d2",
+     "caption": "A real census count: the Commons tie 2 to 2, which goes to the King, and the College goes 7 to 5 for the Candidate on d2.",
+     "unit": "votes",
+     "bars": [
+      {
+       "label": "Commons, for the Candidate",
+       "value": 2
+      },
+      {
+       "label": "Commons, for the King",
+       "value": 2
+      },
+      {
+       "label": "College, for the Candidate",
+       "value": 7
+      },
+      {
+       "label": "College, for the King",
+       "value": 5
+      }
+     ],
+     "note": "Result: a Contested Coronation.",
+     "kicker": "Report X.B · test data"
+    }
+   ]
+  },
+  {
+   "heading": "C. When to move the crown",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "What the campaign does to a count",
+     "caption": "The campaign mostly takes crowns away: 1,188 counts won at filing stayed won, 324 were lost in the campaign, and 11 were won in it.",
+     "unit": "Writs",
+     "bars": [
+      {
+       "label": "Won at filing, stayed won",
+       "value": 1188
+      },
+      {
+       "label": "Won at filing, lost",
+       "value": 324
+      },
+      {
+       "label": "Won in the campaign",
+       "value": 11
+      }
+     ],
+     "kicker": "Report X.C · test data"
+    }
+   ]
+  },
+  {
+   "heading": "D. Rewards: reinforcing what wins",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Only results elect",
+     "caption": "Rewards: only results elect; the teacher's scores are dense hints, the game result enters at rho 0.1, and cookies stay small.",
+     "panels": [
+      {
+       "icon": "trophy",
+       "label": "Only results elect"
+      },
+      {
+       "icon": "scale",
+       "label": "The gauntlet judges"
+      },
+      {
+       "icon": "list",
+       "label": "Hints: teacher scores"
+      },
+      {
+       "icon": "star",
+       "label": "Cookies stay small"
+      }
+     ],
+     "kicker": "Report X.D · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "E. The net, and how long",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "A small net that grows",
+     "caption": "The net: keep the small NNUE-shaped residual net and grow it; a deep net needs GPU batching, and AlphaZero used 44 million games.",
+     "panels": [
+      {
+       "icon": "brain",
+       "label": "Small residual net"
+      },
+      {
+       "icon": "clock",
+       "label": "Microseconds a position"
+      },
+      {
+       "icon": "cross",
+       "label": "AlphaZero: 44M games"
+      },
+      {
+       "icon": "check",
+       "label": "Grow it instead"
+      }
+     ],
+     "kicker": "Report X.E · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "F. The player's guide",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The player's guide, from a real game",
+     "caption": "The player's guide: a script drives headless Chrome through 14 steps of a real game, and another highlights each panel.",
+     "panels": [
+      {
+       "icon": "computer",
+       "label": "Headless Chrome"
+      },
+      {
+       "icon": "list",
+       "label": "14 steps"
+      },
+      {
+       "icon": "document",
+       "label": "Writ for the c1 Bishop"
+      },
+      {
+       "icon": "film",
+       "label": "A 106-second guide"
+      }
+     ],
+     "kicker": "Report X.F · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "G. Open",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Generation 2, and full tilt",
+     "caption": "Open at Report Ten: generation 2 scored 0.266 with 12 elections and was not elected; generation 3 began at 15:22.",
+     "panels": [
+      {
+       "icon": "chart",
+       "label": "g002: 0.266"
+      },
+      {
+       "icon": "crown",
+       "label": "12 elections held"
+      },
+      {
+       "icon": "cross",
+       "label": "Not elected"
+      },
+      {
+       "icon": "gpu",
+       "label": "g003 began 15:22"
+      }
+     ],
+     "kicker": "Report X.G · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "Lab Report XI — Faster generations: a packed trainer, shared GPUs and a Rust labeler",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Faster generations",
+     "caption": "The big picture of Report Eleven: labels in Rust, identical to PHP's, training beside crucible on a shared card, and generation 5 elected.",
+     "panels": [
+      {
+       "icon": "code",
+       "label": "Labels in Rust"
+      },
+      {
+       "icon": "check",
+       "label": "0 differences"
+      },
+      {
+       "icon": "gpu",
+       "label": "A shared card"
+      },
+      {
+       "icon": "trophy",
+       "label": "g005 elected"
+      }
+     ],
+     "kicker": "Report XI · the big picture"
+    },
+    {
+     "kind": "component",
+     "title": "The faster pipeline",
+     "caption": "UML components of the faster pipeline: the setup job builds pc-label on each lane, and training runs beside crucible on a shared card.",
+     "parts": [
+      {
+       "id": "setup",
+       "label": "setup job",
+       "sub": "each PHP lane"
+      },
+      {
+       "id": "rust",
+       "label": "pc-label",
+       "sub": "Rust labels"
+      },
+      {
+       "id": "train",
+       "label": "packed trainer",
+       "sub": "a shared GPU"
+      },
+      {
+       "id": "g",
+       "label": "gauntlet",
+       "sub": "PHP lanes"
+      },
+      {
+       "id": "v",
+       "label": "verdict",
+       "sub": "commits itself"
+      }
+     ],
+     "links": [
+      {
+       "from": "setup",
+       "to": "rust",
+       "label": "builds"
+      },
+      {
+       "from": "rust",
+       "to": "train",
+       "label": "shards"
+      },
+      {
+       "from": "train",
+       "to": "g",
+       "label": "net"
+      },
+      {
+       "from": "g",
+       "to": "v",
+       "label": "score"
+      }
+     ],
+     "system": "one generation",
+     "kicker": "Report XI · UML components: two levels in"
+    }
+   ]
+  },
+  {
+   "heading": "A. Where a generation's time went",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Generation 3's 69 minutes",
+     "caption": "Generation 3's wall time: labeling 24.7 minutes, waiting for a GPU 24, training 3.5, and the gauntlet 11.7.",
+     "unit": "min",
+     "bars": [
+      {
+       "label": "Label 72,791 positions",
+       "value": 24.7
+      },
+      {
+       "label": "Wait for a GPU",
+       "value": 24
+      },
+      {
+       "label": "Train, 16 epochs",
+       "value": 3.5
+      },
+      {
+       "label": "Gauntlet, 200 games",
+       "value": 11.7
+      }
+     ],
+     "kicker": "Report XI.A · test data"
+    }
+   ]
+  },
+  {
+   "heading": "B. Training: a packed trainer and a shared GPU",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Seconds per epoch, before and packed",
+     "caption": "Seconds an epoch for generation 3's data: 10.3 before and 2.96 packed on a Mac's CPU; 12 and 9 on the 1080 Ti.",
+     "unit": "s",
+     "bars": [
+      {
+       "label": "Mac CPU, before",
+       "value": 10.3
+      },
+      {
+       "label": "Mac CPU, packed",
+       "value": 2.96
+      },
+      {
+       "label": "1080 Ti, before, alone",
+       "value": 12
+      },
+      {
+       "label": "1080 Ti, packed, shared",
+       "value": 9
+      }
+     ],
+     "kicker": "Report XI.B · test data"
+    }
+   ]
+  },
+  {
+   "heading": "C. The labeler in Rust",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The labeler in Rust, and its check",
+     "caption": "UML components of the port: the Rust engine takes PHP's Zobrist tables, writes the same label shards, and is compared with PHP by a parity check.",
+     "parts": [
+      {
+       "id": "php",
+       "label": "PHP engine"
+      },
+      {
+       "id": "zob",
+       "label": "Zobrist tables",
+       "sub": "export_zobrist.php"
+      },
+      {
+       "id": "rust",
+       "label": "rust/ port",
+       "sub": "no dependencies"
+      },
+      {
+       "id": "label",
+       "label": "pc-label",
+       "sub": "label.php's shards"
+      },
+      {
+       "id": "rec",
+       "label": "rust_parity.php",
+       "sub": "PHP's answers"
+      },
+      {
+       "id": "par",
+       "label": "pc-parity",
+       "sub": "compares"
+      }
+     ],
+     "links": [
+      {
+       "from": "php",
+       "to": "zob"
+      },
+      {
+       "from": "zob",
+       "to": "rust",
+       "label": "same keys"
+      },
+      {
+       "from": "rust",
+       "to": "label"
+      },
+      {
+       "from": "php",
+       "to": "rec"
+      },
+      {
+       "from": "rec",
+       "to": "par"
+      },
+      {
+       "from": "rust",
+       "to": "par"
+      }
+     ],
+     "system": "parity, checked",
+     "kicker": "Report XI.C · UML components: two levels in"
+    }
+   ]
+  },
+  {
+   "heading": "D. Speed",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Labels a second, teacher at depth 3",
+     "caption": "Speed: on a Mac core Rust labels 61.3 positions a second against PHP's 4.7; on saskatchewan, 50 against 7.6.",
+     "unit": "labels/s",
+     "bars": [
+      {
+       "label": "Mac, PHP",
+       "value": 4.7
+      },
+      {
+       "label": "Mac, Rust",
+       "value": 61.3,
+       "note": "13.0 times"
+      },
+      {
+       "label": "saskatchewan, PHP",
+       "value": 7.6
+      },
+      {
+       "label": "saskatchewan, Rust",
+       "value": 50,
+       "note": "6.6 times"
+      }
+     ],
+     "kicker": "Report XI.D · test data"
+    }
+   ]
+  },
+  {
+   "heading": "E. The generations so far",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Scores against plain Medium",
+     "caption": "Scores against plain Medium: 0.266, 0.410, 0.525, and 0.570 for generation 5, the first elected, at z 2.17.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "g002",
+       "value": 0.266
+      },
+      {
+       "label": "g003",
+       "value": 0.41
+      },
+      {
+       "label": "g004",
+       "value": 0.525
+      },
+      {
+       "label": "g005, elected",
+       "value": 0.57
+      }
+     ],
+     "ref": {
+      "value": 0.5,
+      "label": "level"
+     },
+     "kicker": "Report XI.E · test data"
+    }
+   ]
+  },
+  {
+   "heading": "Lab Report XII — The net's mind: a live trace from inputs to move",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The net's mind, drawn every move",
+     "caption": "The big picture of Report Twelve: the game draws what the net computed for every move, from its inputs to the move the search played.",
+     "panels": [
+      {
+       "icon": "eye",
+       "label": "1,203 inputs seen"
+      },
+      {
+       "icon": "net",
+       "label": "160 and 40 units"
+      },
+      {
+       "icon": "chart",
+       "label": "Value and policy"
+      },
+      {
+       "icon": "search",
+       "label": "The search decides"
+      },
+      {
+       "icon": "film",
+       "label": "Drawn as it plays"
+      }
+     ],
+     "kicker": "Report XII · the big picture"
+    },
+    {
+     "kind": "sequence",
+     "title": "A traced move",
+     "caption": "UML sequence of a traced move: the server traces the net on the position, searches, and sends the trace with the state.",
+     "lifelines": [
+      {
+       "id": "br",
+       "label": "the browser"
+      },
+      {
+       "id": "srv",
+       "label": "server /api/ai"
+      },
+      {
+       "id": "net",
+       "label": "Net2::trace"
+      },
+      {
+       "id": "srch",
+       "label": "the search"
+      }
+     ],
+     "messages": [
+      {
+       "from": "br",
+       "to": "srv",
+       "label": "a bot to move"
+      },
+      {
+       "from": "srv",
+       "to": "net",
+       "label": "trace the position"
+      },
+      {
+       "from": "net",
+       "to": "srv",
+       "label": "inputs, layers, logits",
+       "reply": true
+      },
+      {
+       "from": "srv",
+       "to": "srch",
+       "label": "search 2 plies"
+      },
+      {
+       "from": "srch",
+       "to": "srv",
+       "label": "root scores, the move",
+       "reply": true
+      },
+      {
+       "from": "srv",
+       "to": "br",
+       "label": "state with the trace",
+       "reply": true
+      }
+     ],
+     "kicker": "Report XII · UML sequence: the innermost level"
+    }
+   ]
+  },
+  {
+   "heading": "A. The network as played",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The network as played",
+     "caption": "UML components of the net as played: 1,203 switches, 160 and 40 units, a value head and a policy head, and the search they serve.",
+     "parts": [
+      {
+       "id": "in",
+       "label": "Sensors v2",
+       "sub": "1,203 switches"
+      },
+      {
+       "id": "l1",
+       "label": "layer 1",
+       "sub": "160 units"
+      },
+      {
+       "id": "l2",
+       "label": "layer 2",
+       "sub": "40 units"
+      },
+      {
+       "id": "vh",
+       "label": "value head",
+       "sub": "tanh"
+      },
+      {
+       "id": "ph",
+       "label": "policy head",
+       "sub": "4,160 move slots"
+      },
+      {
+       "id": "srch",
+       "label": "search",
+       "sub": "2 plies"
+      }
+     ],
+     "links": [
+      {
+       "from": "in",
+       "to": "l1",
+       "label": "lit rows"
+      },
+      {
+       "from": "l1",
+       "to": "l2"
+      },
+      {
+       "from": "l2",
+       "to": "vh"
+      },
+      {
+       "from": "l2",
+       "to": "ph"
+      },
+      {
+       "from": "vh",
+       "to": "srch",
+       "label": "correction"
+      },
+      {
+       "from": "ph",
+       "to": "srch",
+       "label": "move order"
+      }
+     ],
+     "system": "medium+net2:champion",
+     "formulas": [
+      [
+       "a1 = clip(b1 + Σ rows of lit inputs)",
+       "layer 1, clipped to 0 to 1"
+      ],
+      [
+       "raw = bv + wv · a2, value = tanh(raw)",
+       "the value head, for the side to move"
+      ],
+      [
+       "e = h + 400 · clip(raw, ±2)",
+       "a leaf: hand evaluation plus the net, cp"
+      ]
+     ],
+     "kicker": "Report XII.A · UML components: two levels in"
+    }
+   ],
+   "after": "| Inputs (Sensors v2)"
+  },
+  {
+   "heading": "B. How a neural net plays chess: a description for players",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "How a neural net plays",
+     "caption": "How a neural net plays: it sees 1,203 switches, thinks in two layers, answers with a value and a policy, and a search decides.",
+     "panels": [
+      {
+       "icon": "eye",
+       "label": "It sees"
+      },
+      {
+       "icon": "brain",
+       "label": "Two layers"
+      },
+      {
+       "icon": "chart",
+       "label": "It answers twice"
+      },
+      {
+       "icon": "search",
+       "label": "A search decides"
+      },
+      {
+       "icon": "book",
+       "label": "Learned from search"
+      }
+     ],
+     "kicker": "Report XII.B · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "C. Method: the trace and the panel",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The trace, from move to panel",
+     "caption": "UML activity of the trace: run the forward pass again, add the search's scores, store it in the record, send it, animate it.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A net player moves",
+       "kind": "start"
+      },
+      {
+       "id": "tr",
+       "label": "Net2::trace",
+       "kind": "action",
+       "sub": "forward pass again"
+      },
+      {
+       "id": "add",
+       "label": "Add the search's scores",
+       "kind": "action"
+      },
+      {
+       "id": "store",
+       "label": "Store in the record",
+       "kind": "action"
+      },
+      {
+       "id": "send",
+       "label": "Send with every state",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "The panel animates",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "tr"
+      },
+      {
+       "from": "tr",
+       "to": "add"
+      },
+      {
+       "from": "add",
+       "to": "store"
+      },
+      {
+       "from": "store",
+       "to": "send"
+      },
+      {
+       "from": "send",
+       "to": "e"
+      }
+     ],
+     "kicker": "Report XII.C · UML activity: one level in"
+    }
+   ]
+  },
+  {
+   "heading": "D. What the panel shows, measured",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Per net move, on average",
+     "caption": "Per net move, on average: 89.2 inputs lit, 99.3 of 160 layer-1 units firing, 38.1 of 40 in layer 2, and 27.2 legal moves.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "Inputs lit, of 1,203",
+       "value": 89.2
+      },
+      {
+       "label": "Layer 1 firing, of 160",
+       "value": 99.3
+      },
+      {
+       "label": "Layer 1 at the clip",
+       "value": 55.0
+      },
+      {
+       "label": "Layer 2 firing, of 40",
+       "value": 38.1
+      },
+      {
+       "label": "Legal moves",
+       "value": 27.2
+      },
+      {
+       "label": "Rank of the move played",
+       "value": 11.0
+      }
+     ],
+     "kicker": "Report XII.D · test data"
+    }
+   ]
+  },
+  {
+   "heading": "E. The film",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The film from the live game",
+     "caption": "UML components of the film: a demo script drives headless Chrome, keeps every painted frame, and ffmpeg makes them a film.",
+     "parts": [
+      {
+       "id": "js",
+       "label": "brain_demo.mjs"
+      },
+      {
+       "id": "chrome",
+       "label": "headless Chrome",
+       "sub": "DevTools protocol"
+      },
+      {
+       "id": "game",
+       "label": "Watch it think",
+       "sub": "the live game"
+      },
+      {
+       "id": "frames",
+       "label": "8,569 frames",
+       "sub": "screencast"
+      },
+      {
+       "id": "ff",
+       "label": "ffmpeg",
+       "sub": "30 fps"
+      },
+      {
+       "id": "mp4",
+       "label": "net_mind.mp4",
+       "sub": "3 min 12 s"
+      }
+     ],
+     "links": [
+      {
+       "from": "js",
+       "to": "chrome",
+       "label": "drives"
+      },
+      {
+       "from": "chrome",
+       "to": "game",
+       "label": "presses"
+      },
+      {
+       "from": "chrome",
+       "to": "frames",
+       "label": "keeps"
+      },
+      {
+       "from": "frames",
+       "to": "ff"
+      },
+      {
+       "from": "ff",
+       "to": "mp4"
+      }
+     ],
+     "system": "net_mind.mp4",
+     "kicker": "Report XII.E · UML components: two levels in"
+    }
+   ]
+  },
+  {
+   "heading": "F. Generations since Report XI",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Challengers against the champion",
+     "caption": "Against generation 5 itself, generations 6 to 8 scored 0.470, 0.475 and 0.488: close to level, none clear by two standard errors.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "g006",
+       "value": 0.47
+      },
+      {
+       "label": "g007",
+       "value": 0.475
+      },
+      {
+       "label": "g008",
+       "value": 0.488
+      }
+     ],
+     "note": "0.5 is level with the champion; none reached it.",
+     "kicker": "Report XII.F · test data"
+    }
+   ]
+  },
+  {
+   "heading": "G. Discussion and limits",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Limits of the panel",
+     "caption": "The limits: about 500 of 13,000 lines drawn, the root and not the tree, units without names, a flat policy, and the cost.",
+     "panels": [
+      {
+       "icon": "net",
+       "label": "500 of 13,000 lines"
+      },
+      {
+       "icon": "search",
+       "label": "The root, not the tree"
+      },
+      {
+       "icon": "cross",
+       "label": "Units have no names"
+      },
+      {
+       "icon": "chart",
+       "label": "A flat policy, visible"
+      },
+      {
+       "icon": "clock",
+       "label": "30 ms, 20 KB"
+      }
+     ],
+     "kicker": "Report XII.G · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "H. Conclusion",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "A move read as it is made",
+     "caption": "The conclusion: the value head moves the evaluation by a median 60 centipawns, and the search overrules a nearly flat policy six times in seven.",
+     "panels": [
+      {
+       "icon": "eye",
+       "label": "Read as it is made"
+      },
+      {
+       "icon": "clock",
+       "label": "30 ms a move"
+      },
+      {
+       "icon": "chart",
+       "label": "Value: 60 cp median"
+      },
+      {
+       "icon": "search",
+       "label": "6 in 7: search overrules"
+      },
+      {
+       "icon": "star",
+       "label": "Gold rows to come"
+      }
+     ],
+     "kicker": "Report XII.H · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "Lab Report XIII — Early stopping, the first election since generation 5, and each side's calculation as a matrix",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Early stopping, and a second champion",
+     "caption": "The big picture of Report Thirteen: early stopping, generation 15 elected, a self-match measured, three pipeline fixes, and both sides drawn.",
+     "panels": [
+      {
+       "icon": "clock",
+       "label": "Early stopping"
+      },
+      {
+       "icon": "trophy",
+       "label": "g015 elected"
+      },
+      {
+       "icon": "loop",
+       "label": "g016: a self-match"
+      },
+      {
+       "icon": "wrench",
+       "label": "Three fixes"
+      },
+      {
+       "icon": "net",
+       "label": "Both sides drawn"
+      }
+     ],
+     "kicker": "Report XIII · the big picture"
+    },
+    {
+     "kind": "line",
+     "title": "Held-out value error, best and exported",
+     "caption": "Held-out value error of generations 6 to 14 at their best epoch and at the exported sixteenth: each lost 0.012 to 0.021.",
+     "x_label": "generation",
+     "y_label": "value MSE",
+     "series": [
+      {
+       "label": "at the best epoch",
+       "points": [
+        [
+         6,
+         0.1422
+        ],
+        [
+         7,
+         0.1513
+        ],
+        [
+         8,
+         0.1628
+        ],
+        [
+         9,
+         0.1623
+        ],
+        [
+         10,
+         0.1659
+        ],
+        [
+         11,
+         0.1584
+        ],
+        [
+         12,
+         0.1621
+        ],
+        [
+         13,
+         0.1637
+        ],
+        [
+         14,
+         0.1694
+        ]
+       ]
+      },
+      {
+       "label": "at the export",
+       "points": [
+        [
+         6,
+         0.1632
+        ],
+        [
+         7,
+         0.1633
+        ],
+        [
+         8,
+         0.1805
+        ],
+        [
+         9,
+         0.1796
+        ],
+        [
+         10,
+         0.1817
+        ],
+        [
+         11,
+         0.1732
+        ],
+        [
+         12,
+         0.1785
+        ],
+        [
+         13,
+         0.1785
+        ],
+        [
+         14,
+         0.1867
+        ]
+       ]
+      }
+     ],
+     "kicker": "Report XIII · test data"
+    }
+   ]
+  },
+  {
+   "heading": "A. Two stalls, and a pipeline that ships only committed code",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Parliament time lost to the stalls",
+     "caption": "Time lost: generation 9's failed setup cost about 9 hours 40 minutes, generation 12's waiting verdict 39 minutes, nasser's power-off nothing.",
+     "unit": "min",
+     "bars": [
+      {
+       "label": "g009 setup failed",
+       "value": 580,
+       "note": "about 9 h 40 min"
+      },
+      {
+       "label": "g012 verdict waited",
+       "value": 39
+      },
+      {
+       "label": "nasser powered off",
+       "value": 0
+      }
+     ],
+     "kicker": "Report XIII.A · test data"
+    }
+   ]
+  },
+  {
+   "heading": "B. Early stopping",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "Early stopping",
+     "caption": "UML activity of early stopping: measure the held-out loss before training and after each epoch, keep the best, stop after three without gain.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Warm start, epoch 0",
+       "kind": "start"
+      },
+      {
+       "id": "m",
+       "label": "Measure held-out loss",
+       "kind": "action",
+       "sub": "MSE + β × CE"
+      },
+      {
+       "id": "b",
+       "label": "Better than the best?",
+       "kind": "decision"
+      },
+      {
+       "id": "keep",
+       "label": "Keep these weights",
+       "kind": "action"
+      },
+      {
+       "id": "miss",
+       "label": "One more without gain",
+       "kind": "action"
+      },
+      {
+       "id": "p",
+       "label": "Three without gain?",
+       "kind": "decision"
+      },
+      {
+       "id": "t",
+       "label": "Train one more epoch",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Export the best epoch",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "m"
+      },
+      {
+       "from": "m",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "keep",
+       "label": "yes"
+      },
+      {
+       "from": "b",
+       "to": "miss",
+       "label": "no"
+      },
+      {
+       "from": "keep",
+       "to": "p"
+      },
+      {
+       "from": "miss",
+       "to": "p"
+      },
+      {
+       "from": "p",
+       "to": "t",
+       "label": "no"
+      },
+      {
+       "from": "t",
+       "to": "m"
+      },
+      {
+       "from": "p",
+       "to": "e",
+       "label": "yes"
+      }
+     ],
+     "formulas": [
+      [
+       "L = MSE + β × CE,  β = 1",
+       "the held-out loss, against the teacher"
+      ]
+     ],
+     "kicker": "Report XIII.B · UML activity: one level in"
+    }
+   ]
+  },
+  {
+   "heading": "C. Generations 9 to 16: the first election since generation 5",
+   "diagrams": [
+    {
+     "kind": "line",
+     "title": "z of generations 9 to 16",
+     "caption": "Generations 9 to 16 against the bar of z = 2: only generation 15, the first trained with early stopping, crosses it.",
+     "x_label": "generation",
+     "y_label": "z",
+     "series": [
+      {
+       "label": "z of the challenger",
+       "points": [
+        [
+         9,
+         0.61
+        ],
+        [
+         10,
+         -0.23
+        ],
+        [
+         11,
+         1.8
+        ],
+        [
+         12,
+         0.98
+        ],
+        [
+         13,
+         1.19
+        ],
+        [
+         14,
+         0.96
+        ],
+        [
+         15,
+         3.78
+        ],
+        [
+         16,
+         0.75
+        ]
+       ]
+      },
+      {
+       "label": "the bar, z = 2",
+       "points": [
+        [
+         8,
+         2
+        ],
+        [
+         16,
+         2
+        ]
+       ]
+      }
+     ],
+     "kicker": "Report XIII.C · test data"
+    }
+   ]
+  },
+  {
+   "heading": "D. Each side's calculation",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "A move read for the other side",
+     "caption": "UML sequence of a reading: a person's move goes to the server, the net is traced on the position that side faced, and the page shows it.",
+     "lifelines": [
+      {
+       "id": "p",
+       "label": "a person"
+      },
+      {
+       "id": "srv",
+       "label": "the server"
+      },
+      {
+       "id": "net",
+       "label": "Net2::trace"
+      },
+      {
+       "id": "page",
+       "label": "the page"
+      }
+     ],
+     "messages": [
+      {
+       "from": "p",
+       "to": "srv",
+       "label": "a move"
+      },
+      {
+       "from": "srv",
+       "to": "net",
+       "label": "the position faced"
+      },
+      {
+       "from": "net",
+       "to": "srv",
+       "label": "rank of the move played",
+       "reply": true
+      },
+      {
+       "from": "srv",
+       "to": "page",
+       "label": "a reading, labeled"
+      },
+      {
+       "from": "srv",
+       "to": "page",
+       "label": "tally and strip"
+      }
+     ],
+     "kicker": "Report XIII.D · UML sequence: the innermost level"
+    }
+   ]
+  },
+  {
+   "heading": "E. The end state as a matrix: the Matrix view and the MIND sidebar",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The console's look, in the game",
+     "caption": "The Matrix view's rules, from the console's MIND screen: black glass, green for positive, amber for negative, each unit its own color.",
+     "panels": [
+      {
+       "icon": "net",
+       "label": "Black glass, phosphor"
+      },
+      {
+       "icon": "chart",
+       "label": "Green plus, amber minus"
+      },
+      {
+       "icon": "star",
+       "label": "Each unit its color"
+      },
+      {
+       "icon": "arrow",
+       "label": "Newest at the right"
+      }
+     ],
+     "kicker": "Report XIII.E · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "F. Discussion and limits",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Limits after Report Thirteen",
+     "caption": "The limits: one election is one data point, the rule weighs the policy, an epoch-0 copy still plays, and a partial job counts as done.",
+     "panels": [
+      {
+       "icon": "chart",
+       "label": "One election, one point"
+      },
+      {
+       "icon": "scale",
+       "label": "Rule weighs the policy"
+      },
+      {
+       "icon": "loop",
+       "label": "Epoch 0 still plays"
+      },
+      {
+       "icon": "cross",
+       "label": "Partial job counts done"
+      },
+      {
+       "icon": "eye",
+       "label": "A reading: what-if"
+      }
+     ],
+     "kicker": "Report XIII.F · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "G. Conclusion",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Report Thirteen, concluded",
+     "caption": "The conclusion: early stopping kept epoch 7, generation 15 won 61.75% to 38.25%, and both sides' calculations are drawn.",
+     "panels": [
+      {
+       "icon": "clock",
+       "label": "Epoch 7 kept"
+      },
+      {
+       "icon": "trophy",
+       "label": "61.75% to 38.25%"
+      },
+      {
+       "icon": "search",
+       "label": "1 move in 5 agrees"
+      },
+      {
+       "icon": "code",
+       "label": "Only commits ship"
+      },
+      {
+       "icon": "net",
+       "label": "Both sides drawn"
+      }
+     ],
+     "kicker": "Report XIII.G · the big picture"
+    }
+   ]
+  }
+ ],
+ "corrections": [
+  {
+   "find": "87–89% decisive against 89% in plain chess",
+   "note": "The census table in Lab Report VI, Section C, gives 88.0% and 86.8% for the 400-game runs with elections, B and D, but 85.0% for the two 100-game runs, C and E; plain chess, run A, was 89.3%."
+  },
+  {
+   "find": "87–89% of games were decisive and games lasted 122–136 plies in every run",
+   "note": "Not in every run: the table in Section C gives 89.3%, 88.0%, 85.0%, 86.8% and 85.0% decisive for runs A to E, 85.0 to 89.3% in all; runs C and E were 85.0%. The plies, 122.3 to 135.7, are within 122 to 136."
+  },
+  {
+   "find": "stay within 3 points and 9 plies of plain chess.",
+   "note": "Against run A's 89.3% and 122.3 plies, run C was 85.0% decisive, 4.3 points less, and 135.7 plies, 13.4 more, and run E 85.0% and 132.7 plies, 4.3 points and 10.4 plies; the bounds hold for runs B and D, at 1.3 and 2.5 points and 1.7 and 8.3 plies."
+  },
+  {
+   "find": "and less than half of that was work on its own critical path.",
+   "note": "The table's three working stages took 24.7 + 3.5 + 11.7 = 39.9 minutes of wall time, 58% of the 69; the wait for a GPU, 24 minutes, and about 5 minutes more make up the other 29, which is less than half."
+  },
+  {
+   "find": "30 jobs of 8 games, the same 1,920 games as before.",
+   "note": "30 jobs of 8 games are 30 × 8 = 240 games, not 1,920; 1,920 games in 30 jobs are 64 a job."
+  },
+  {
+   "find": "although its held-out value error was lowest by epoch 5 and 0.012 to 0.021 higher at the export.",
+   "note": "True of generations 6 to 14; the table in Section B gives generation 5's lowest value error at epoch 10, and its export 0.1645 − 0.1618 = 0.0027 higher."
+  },
+  {
+   "find": "Paid for the last 11 to 15 epochs",
+   "note": "Generation 5's best epoch was 10, so its export at epoch 16 paid for its last 6 epochs; the 11 to 15 of the heading are those of generations 6 to 14, whose best epochs were 1 to 5."
+  },
+  {
+   "find": "each peaking by epoch 5 and exported 0.012 to 0.021 worse in held-out value error.",
+   "note": "Nine of the ten: generation 5 peaked at epoch 10 and was exported 0.0027 worse (Section B)."
+  }
+ ],
+ "bridges": [
+  {
+   "after": "Coronation:** the Candidate becomes King",
+   "done": "the four results of a count",
+   "next": "the rule that voids a result",
+   "icon": "shield"
+  },
+  {
+   "after": "In a calm position most of an army stands nearer",
+   "done": "why a calm King keeps the crown",
+   "next": "what self-play showed about Candidates",
+   "icon": "chart"
+  },
+  {
+   "after": "**The book.** Thirty main lines of opening theory",
+   "done": "the book and the way back to it",
+   "next": "the search outside the book",
+   "icon": "search"
+  },
+  {
+   "after": "A count resolves inside the move that triggers it",
+   "done": "how the search sees a count",
+   "next": "three bugs that testing found",
+   "icon": "bug"
+  },
+  {
+   "after": "Castling theory came from watching what happened",
+   "done": "how often the crown moved after a Writ",
+   "next": "four rules for when to crown",
+   "icon": "crown"
+  },
+  {
+   "after": "it starts as the hand-written program, then learns only corrections",
+   "done": "what makes the net teachable",
+   "next": "how long each stage of a generation takes",
+   "icon": "clock"
+  },
+  {
+   "after": "A 106-second video, `docs/media/players_guide.mp4`",
+   "done": "how the guide was filmed",
+   "next": "the lesson its game taught",
+   "icon": "chess"
+  },
+  {
+   "after": "Generation 2 is decided and not elected.",
+   "done": "generation 2's honest negative",
+   "next": "the fleet at full tilt for generation 3",
+   "icon": "flame"
+  },
+  {
+   "after": "**Promotions share a policy slot.**",
+   "done": "the packed trainer, checked",
+   "next": "training beside crucible on a shared card",
+   "icon": "gpu"
+  },
+  {
+   "after": "ports the PHP engine operation for operation",
+   "done": "what the Rust port holds",
+   "next": "how parity is checked",
+   "icon": "check"
+  },
+  {
+   "after": "1. **It sees.** The position becomes 1,203 switches.",
+   "done": "how the net sees, thinks and answers",
+   "next": "how to play against it",
+   "icon": "chess"
+  },
+  {
+   "after": "**The lines.** A position has about",
+   "done": "which lines the panel draws",
+   "next": "how the panel animates them",
+   "icon": "film"
+  },
+  {
+   "after": "records the demonstration from the live game rather than animating",
+   "done": "how the film was recorded",
+   "next": "two recordings that failed first",
+   "icon": "bug"
+  },
+  {
+   "after": "**Method.** `train/train_torch.py` keeps its 90/10 split",
+   "done": "how early stopping works",
+   "next": "what sixteen epochs had cost",
+   "icon": "chart"
+  },
+  {
+   "after": "**Generation 15**, the first trained with early stopping",
+   "done": "the first election in ten generations",
+   "next": "a copy of the champion against itself",
+   "icon": "loop"
+  },
+  {
+   "after": "**Tallies.** Each game state now carries",
+   "done": "what each side's calculation holds",
+   "next": "the measurement with generation 15",
+   "icon": "chart"
+  },
+  {
+   "after": "**The MIND sidebar** puts the same end state",
+   "done": "the Matrix view and the sidebar",
+   "next": "two faults found while building them",
+   "icon": "bug"
+  }
+ ],
+ "update": "Later work changed parts of this story. The chain of generations ran on after Report XIII: by 00:41 on 22 November, thirty generations had been decided, and only g005 and g015 were elected. Read together in orrery's *Three Lineages, One Page* (26 November 2026), the twenty-four others since g005 scored 0.498 ± 0.007 against the champion of their day, which is parity, and g015's z of 3.78 survives a count of 26 tries. On 26 November the game's own repository changed the election rules along the lines of Report XIII, Section F: a net whose weights equal its champion's, or that its trainer exported at epoch 0, is now decided at once with no gauntlet; a challenger over the bar must clear a second gauntlet too; and every tenth generation carries a control, the champion against itself. Generations g032 to g041 were decided by 27 November, and none was elected: g038 cleared z 2.12 in its first gauntlet and was refused at z 1.71 over the 400 games pooled. The opening book of Report V was found thin, with no gauntlet move taken from it, and it is now read by key, one position at a time (orrery's *The Known Tree*, 26 November 2026).",
+ "film": "media/parliament_chess.mp4"
+}
