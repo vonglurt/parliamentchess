@@ -2817,5 +2817,65 @@
             "columbia"
         ],
         "decided": "2026-12-15T20:29:56+00:00"
+    },
+    {
+        "name": "g059",
+        "gi": 57,
+        "games": 400,
+        "score": 0.6175,
+        "se": 0.0229,
+        "z": 5.14,
+        "bar": 2,
+        "elected": true,
+        "minElections": 1,
+        "politics": {
+            "writs": 126,
+            "elections": 126,
+            "crownMoves": 63,
+            "coronations": 43,
+            "promotions": 189
+        },
+        "why": "stronger, confirmed by a second gauntlet, and it holds elections",
+        "first": {
+            "games": 200,
+            "score": 0.6,
+            "se": 0.0327,
+            "z": 3.06
+        },
+        "confirm": {
+            "games": 200,
+            "score": 0.635,
+            "se": 0.032,
+            "z": 4.21
+        },
+        "styles": {
+            "games": 400,
+            "trades": 0.148,
+            "centre": 0.275,
+            "castle": 0.21,
+            "knights": 0.378,
+            "queen": 0.305,
+            "flank": 0.23,
+            "kingwalk": 0.095
+        },
+        "labels": 70146,
+        "device": "NVIDIA GeForce GTX 1080 Ti",
+        "valValueMSE": 0.18522,
+        "valPolicyTop1": 0.1522,
+        "laneSeconds": {
+            "label": 5984.4,
+            "train": 61.9,
+            "gauntlet": 1466.2
+        },
+        "wallSeconds": 3793,
+        "hosts": [
+            "columbia",
+            "whitewolf",
+            "boburner",
+            "saskatchewan-2",
+            "saskatchewan",
+            "calber"
+        ],
+        "decided": "2026-12-15T21:36:38+00:00"
     }
 ]
