@@ -3026,5 +3026,52 @@
             "boburner"
         ],
         "decided": "2026-12-16T03:40:37+00:00"
+    },
+    {
+        "name": "g063",
+        "gi": 61,
+        "games": 200,
+        "score": 0.44,
+        "se": 0.0335,
+        "z": -1.79,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 120,
+            "elections": 120,
+            "crownMoves": 51,
+            "coronations": 24,
+            "promotions": 78
+        },
+        "why": "not stronger by the bar",
+        "styles": {
+            "games": 200,
+            "trades": 0.22,
+            "centre": 0.305,
+            "castle": 0.215,
+            "knights": 0.305,
+            "queen": 0.45,
+            "flank": 0.14,
+            "kingwalk": 0.145
+        },
+        "labels": 70382,
+        "device": "NVIDIA GeForce GTX 1080 Ti",
+        "valValueMSE": 0.18717,
+        "valPolicyTop1": 0.1666,
+        "laneSeconds": {
+            "label": 5381.2,
+            "train": 119.8,
+            "gauntlet": 983.6
+        },
+        "wallSeconds": 3140,
+        "hosts": [
+            "calber",
+            "boburner",
+            "jaguaribe",
+            "columbia",
+            "bosporus"
+        ],
+        "decided": "2026-12-16T04:42:44+00:00"
     }
 ]
