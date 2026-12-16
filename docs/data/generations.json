@@ -3939,5 +3939,55 @@
             "bosporus"
         ],
         "decided": "2026-12-16T18:07:39+00:00"
+    },
+    {
+        "name": "g081",
+        "gi": 79,
+        "games": 200,
+        "score": 0.4475,
+        "se": 0.0333,
+        "z": -1.58,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 83,
+            "elections": 83,
+            "crownMoves": 35,
+            "coronations": 24,
+            "promotions": 61
+        },
+        "why": "not stronger by the bar",
+        "styles": {
+            "games": 200,
+            "trades": 0.19,
+            "centre": 0.2,
+            "castle": 0.15,
+            "knights": 0.325,
+            "queen": 0.295,
+            "flank": 0.245,
+            "kingwalk": 0.14
+        },
+        "labels": 68905,
+        "device": "NVIDIA GeForce GTX 1080 Ti",
+        "valValueMSE": 0.17652,
+        "valPolicyTop1": 0.166,
+        "laneSeconds": {
+            "label": 6234.9,
+            "train": 222.8,
+            "gauntlet": 824.6
+        },
+        "wallSeconds": 2566,
+        "hosts": [
+            "saskatchewan",
+            "jaguaribe",
+            "boburner",
+            "saskatchewan-2",
+            "whitewolf",
+            "bosporus",
+            "columbia",
+            "calber"
+        ],
+        "decided": "2026-12-16T18:53:17+00:00"
     }
 ]
