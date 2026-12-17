@@ -5190,5 +5190,54 @@
             "jaguaribe"
         ],
         "decided": "2026-12-17T13:44:52+00:00"
+    },
+    {
+        "name": "g106",
+        "gi": 104,
+        "games": 200,
+        "score": 0.39,
+        "se": 0.0329,
+        "z": -3.34,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 98,
+            "elections": 98,
+            "crownMoves": 44,
+            "coronations": 26,
+            "promotions": 78
+        },
+        "why": "not stronger by the bar",
+        "styles": {
+            "games": 200,
+            "trades": 0.195,
+            "centre": 0.18,
+            "castle": 0.21,
+            "knights": 0.355,
+            "queen": 0.29,
+            "flank": 0.155,
+            "kingwalk": 0.175
+        },
+        "labels": 68575,
+        "device": "NVIDIA GeForce GTX 1080 Ti",
+        "valValueMSE": 0.19107,
+        "valPolicyTop1": 0.1692,
+        "laneSeconds": {
+            "label": 5236.4,
+            "train": 350,
+            "gauntlet": 972.6
+        },
+        "wallSeconds": 2940,
+        "hosts": [
+            "saskatchewan-2",
+            "saskatchewan",
+            "calber",
+            "boburner",
+            "jaguaribe",
+            "whitewolf",
+            "columbia"
+        ],
+        "decided": "2026-12-17T14:40:32+00:00"
     }
 ]
