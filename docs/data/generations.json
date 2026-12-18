@@ -5889,5 +5889,65 @@
             "calber"
         ],
         "decided": "2026-12-18T01:49:27+00:00"
+    },
+    {
+        "name": "g120",
+        "gi": 118,
+        "games": 200,
+        "score": 0.5025,
+        "se": 0.0335,
+        "z": 0.07,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 81,
+            "elections": 81,
+            "crownMoves": 39,
+            "coronations": 25,
+            "promotions": 84
+        },
+        "why": "not stronger by the bar",
+        "control": {
+            "games": 200,
+            "score": 0.485,
+            "se": 0.0338,
+            "z": -0.44,
+            "of": "g059",
+            "jobs": 25,
+            "what": "champion g059 against itself: the noise of one gauntlet"
+        },
+        "styles": {
+            "games": 200,
+            "trades": 0.2,
+            "centre": 0.23,
+            "castle": 0.21,
+            "knights": 0.22,
+            "queen": 0.37,
+            "flank": 0.165,
+            "kingwalk": 0.135
+        },
+        "labels": 69845,
+        "device": "NVIDIA GeForce GTX 1080 Ti",
+        "valValueMSE": 0.17122,
+        "valPolicyTop1": 0.1583,
+        "laneSeconds": {
+            "label": 5549.8,
+            "train": 145.3,
+            "gauntlet": 1231.8,
+            "control": 949.7
+        },
+        "wallSeconds": 2341,
+        "hosts": [
+            "columbia",
+            "calber",
+            "saskatchewan-2",
+            "saskatchewan",
+            "boburner",
+            "whitewolf",
+            "jaguaribe",
+            "xinanjiang"
+        ],
+        "decided": "2026-12-18T02:29:59+00:00"
     }
 ]
