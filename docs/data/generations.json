@@ -6393,5 +6393,62 @@
             "boburner"
         ],
         "decided": "2026-12-19T01:37:08+00:00"
+    },
+    {
+        "name": "g130",
+        "gi": 128,
+        "games": 200,
+        "score": 0.45,
+        "se": 0.0332,
+        "z": -1.5,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 102,
+            "elections": 102,
+            "crownMoves": 48,
+            "coronations": 31,
+            "promotions": 69
+        },
+        "why": "not stronger by the bar",
+        "control": {
+            "games": 200,
+            "score": 0.5425,
+            "se": 0.0324,
+            "z": 1.31,
+            "of": "g059",
+            "jobs": 25,
+            "what": "champion g059 against itself: the noise of one gauntlet"
+        },
+        "styles": {
+            "games": 200,
+            "trades": 0.15,
+            "centre": 0.175,
+            "castle": 0.26,
+            "knights": 0.38,
+            "queen": 0.415,
+            "flank": 0.19,
+            "kingwalk": 0.125
+        },
+        "labels": 69814,
+        "device": "NVIDIA GeForce GTX 1080 Ti",
+        "valValueMSE": 0.17228,
+        "valPolicyTop1": 0.1609,
+        "laneSeconds": {
+            "label": 4839.9,
+            "train": 158.8,
+            "gauntlet": 812.8,
+            "control": 1063.3
+        },
+        "wallSeconds": 3399,
+        "hosts": [
+            "saskatchewan-2",
+            "saskatchewan",
+            "boburner",
+            "calber",
+            "xinanjiang"
+        ],
+        "decided": "2026-12-19T02:35:54+00:00"
     }
 ]
