@@ -7417,5 +7417,62 @@
             "bosporus"
         ],
         "decided": "2026-12-19T18:11:07+00:00"
+    },
+    {
+        "name": "g150",
+        "gi": 148,
+        "games": 200,
+        "score": 0.47,
+        "se": 0.0334,
+        "z": -0.9,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 126,
+            "elections": 126,
+            "crownMoves": 62,
+            "coronations": 39,
+            "promotions": 67
+        },
+        "why": "not stronger by the bar",
+        "control": {
+            "games": 200,
+            "score": 0.5075,
+            "se": 0.0335,
+            "z": 0.22,
+            "of": "g059",
+            "jobs": 25,
+            "what": "champion g059 against itself: the noise of one gauntlet"
+        },
+        "styles": {
+            "games": 200,
+            "trades": 0.165,
+            "centre": 0.245,
+            "castle": 0.225,
+            "knights": 0.325,
+            "queen": 0.41,
+            "flank": 0.12,
+            "kingwalk": 0.145
+        },
+        "labels": 69309,
+        "device": "NVIDIA GeForce GTX 1080 Ti",
+        "valValueMSE": 0.18313,
+        "valPolicyTop1": 0.1652,
+        "laneSeconds": {
+            "label": 5433,
+            "train": 227.6,
+            "gauntlet": 706.5,
+            "control": 869.8
+        },
+        "wallSeconds": 2897,
+        "hosts": [
+            "saskatchewan-2",
+            "saskatchewan",
+            "boburner",
+            "calber",
+            "xinanjiang"
+        ],
+        "decided": "2026-12-19T19:03:07+00:00"
     }
 ]
