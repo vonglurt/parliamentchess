@@ -6851,5 +6851,56 @@
             "whitewolf"
         ],
         "decided": "2026-12-19T09:41:44+00:00"
+    },
+    {
+        "name": "g139",
+        "gi": 137,
+        "games": 200,
+        "score": 0.43,
+        "se": 0.0327,
+        "z": -2.14,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 102,
+            "elections": 102,
+            "crownMoves": 46,
+            "coronations": 28,
+            "promotions": 75
+        },
+        "why": "not stronger by the bar",
+        "styles": {
+            "games": 200,
+            "trades": 0.235,
+            "centre": 0.305,
+            "castle": 0.225,
+            "knights": 0.395,
+            "queen": 0.28,
+            "flank": 0.13,
+            "kingwalk": 0.11
+        },
+        "labels": 69270,
+        "device": "NVIDIA GeForce GTX 1080 Ti",
+        "valValueMSE": 0.1832,
+        "valPolicyTop1": 0.1644,
+        "laneSeconds": {
+            "label": 6399.5,
+            "train": 235.7,
+            "gauntlet": 920
+        },
+        "wallSeconds": 2639,
+        "hosts": [
+            "bosporus",
+            "columbia",
+            "xinanjiang",
+            "calber",
+            "boburner",
+            "saskatchewan",
+            "saskatchewan-2",
+            "whitewolf",
+            "jaguaribe"
+        ],
+        "decided": "2026-12-19T10:27:43+00:00"
     }
 ]
