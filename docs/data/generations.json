@@ -9931,5 +9931,55 @@
             "saskatchewan-2"
         ],
         "decided": "2026-12-21T10:41:03+00:00"
+    },
+    {
+        "name": "g199",
+        "gi": 197,
+        "games": 200,
+        "score": 0.4175,
+        "se": 0.0334,
+        "z": -2.47,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 88,
+            "elections": 88,
+            "crownMoves": 39,
+            "coronations": 24,
+            "promotions": 74
+        },
+        "why": "not stronger by the bar",
+        "styles": {
+            "games": 200,
+            "trades": 0.13,
+            "centre": 0.225,
+            "castle": 0.2,
+            "knights": 0.21,
+            "queen": 0.35,
+            "flank": 0.39,
+            "kingwalk": 0.125
+        },
+        "labels": 68372,
+        "device": "NVIDIA GeForce GTX 1080",
+        "valValueMSE": 0.18728,
+        "valPolicyTop1": 0.1656,
+        "laneSeconds": {
+            "label": 6158.8,
+            "train": 214.5,
+            "gauntlet": 1120.7
+        },
+        "wallSeconds": 2580,
+        "hosts": [
+            "columbia",
+            "bosporus",
+            "boburner",
+            "jaguaribe",
+            "calber",
+            "saskatchewan",
+            "saskatchewan-2",
+            "whitewolf"
+        ],
+        "decided": "2026-12-21T11:29:10+00:00"
     }
 ]
