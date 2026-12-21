@@ -9581,5 +9581,55 @@
             "columbia"
         ],
         "decided": "2026-12-21T04:50:19+00:00"
+    },
+    {
+        "name": "g192",
+        "gi": 190,
+        "games": 200,
+        "score": 0.475,
+        "se": 0.034,
+        "z": -0.74,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 78,
+            "elections": 78,
+            "crownMoves": 41,
+            "coronations": 24,
+            "promotions": 83
+        },
+        "why": "not stronger by the bar",
+        "styles": {
+            "games": 200,
+            "trades": 0.135,
+            "centre": 0.215,
+            "castle": 0.22,
+            "knights": 0.325,
+            "queen": 0.275,
+            "flank": 0.285,
+            "kingwalk": 0.125
+        },
+        "labels": 68356,
+        "device": "NVIDIA GeForce GTX 1080 Ti",
+        "valValueMSE": 0.18359,
+        "valPolicyTop1": 0.1609,
+        "laneSeconds": {
+            "label": 6273.5,
+            "train": 213.2,
+            "gauntlet": 1271.1
+        },
+        "wallSeconds": 2709,
+        "hosts": [
+            "columbia",
+            "saskatchewan",
+            "jaguaribe",
+            "calber",
+            "saskatchewan-2",
+            "bosporus",
+            "whitewolf",
+            "boburner"
+        ],
+        "decided": "2026-12-21T05:36:55+00:00"
     }
 ]
