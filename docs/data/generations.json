@@ -11123,5 +11123,55 @@
             "xinanjiang"
         ],
         "decided": "2026-12-22T05:43:19+00:00"
+    },
+    {
+        "name": "g222",
+        "gi": 220,
+        "games": 200,
+        "score": 0.37,
+        "se": 0.0321,
+        "z": -4.04,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 128,
+            "elections": 128,
+            "crownMoves": 54,
+            "coronations": 36,
+            "promotions": 57
+        },
+        "why": "not stronger by the bar",
+        "styles": {
+            "games": 200,
+            "trades": 0.24,
+            "centre": 0.23,
+            "castle": 0.205,
+            "knights": 0.29,
+            "queen": 0.255,
+            "flank": 0.18,
+            "kingwalk": 0.105
+        },
+        "labels": 68513,
+        "device": "NVIDIA GeForce GTX 1080 Ti",
+        "valValueMSE": 0.1854,
+        "valPolicyTop1": 0.1716,
+        "laneSeconds": {
+            "label": 6273.3,
+            "train": 172.1,
+            "gauntlet": 790.5
+        },
+        "wallSeconds": 3276,
+        "hosts": [
+            "jaguaribe",
+            "calber",
+            "columbia",
+            "boburner",
+            "bosporus",
+            "whitewolf",
+            "saskatchewan",
+            "saskatchewan-2"
+        ],
+        "decided": "2026-12-22T06:39:19+00:00"
     }
 ]
