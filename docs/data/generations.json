@@ -11011,5 +11011,66 @@
             "saskatchewan-2"
         ],
         "decided": "2026-12-22T04:07:16+00:00"
+    },
+    {
+        "name": "g220",
+        "gi": 218,
+        "games": 200,
+        "score": 0.45,
+        "se": 0.0329,
+        "z": -1.52,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 98,
+            "elections": 98,
+            "crownMoves": 45,
+            "coronations": 27,
+            "promotions": 94
+        },
+        "why": "not stronger by the bar",
+        "control": {
+            "games": 200,
+            "score": 0.51,
+            "se": 0.0336,
+            "z": 0.3,
+            "of": "g059",
+            "jobs": 25,
+            "what": "champion g059 against itself: the noise of one gauntlet"
+        },
+        "styles": {
+            "games": 200,
+            "trades": 0.215,
+            "centre": 0.205,
+            "castle": 0.175,
+            "knights": 0.4,
+            "queen": 0.29,
+            "flank": 0.125,
+            "kingwalk": 0.165
+        },
+        "labels": 70067,
+        "device": "NVIDIA GeForce GTX 1080",
+        "valValueMSE": 0.17737,
+        "valPolicyTop1": 0.1654,
+        "laneSeconds": {
+            "label": 5928.7,
+            "train": 213.8,
+            "gauntlet": 1207.6,
+            "control": 1298.8
+        },
+        "wallSeconds": 2190,
+        "hosts": [
+            "boburner",
+            "saskatchewan",
+            "jaguaribe",
+            "saskatchewan-2",
+            "whitewolf",
+            "xinanjiang",
+            "calber",
+            "bosporus",
+            "columbia"
+        ],
+        "decided": "2026-12-22T04:44:10+00:00"
     }
 ]
