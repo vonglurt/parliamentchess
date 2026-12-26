@@ -12206,5 +12206,55 @@
             "calber"
         ],
         "decided": "2026-12-26T16:12:38+00:00"
+    },
+    {
+        "name": "g243",
+        "gi": 241,
+        "games": 200,
+        "score": 0.42,
+        "se": 0.0326,
+        "z": -2.46,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 93,
+            "elections": 93,
+            "crownMoves": 48,
+            "coronations": 26,
+            "promotions": 66
+        },
+        "why": "not stronger by the bar",
+        "styles": {
+            "games": 200,
+            "trades": 0.175,
+            "centre": 0.25,
+            "castle": 0.235,
+            "knights": 0.255,
+            "queen": 0.335,
+            "flank": 0.23,
+            "kingwalk": 0.17
+        },
+        "labels": 69864,
+        "device": "NVIDIA GeForce GTX 1080 Ti",
+        "valValueMSE": 0.18916,
+        "valPolicyTop1": 0.1661,
+        "laneSeconds": {
+            "label": 5708.7,
+            "train": 231.2,
+            "gauntlet": 1235.9
+        },
+        "wallSeconds": 2366,
+        "hosts": [
+            "saskatchewan-2",
+            "saskatchewan",
+            "bosporus",
+            "jaguaribe",
+            "boburner",
+            "calber",
+            "whitewolf",
+            "columbia"
+        ],
+        "decided": "2026-12-26T16:53:50+00:00"
     }
 ]
