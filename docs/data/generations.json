@@ -13360,7 +13360,7 @@
         "screenedOut": false,
         "variants": {
             "base": {
-                "set": {},
+                "set": [],
                 "train": "pc-g257-train",
                 "positions": 206789,
                 "bestEpoch": 3,
