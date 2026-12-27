@@ -32,6 +32,10 @@ Early stopping:
     --patience N       stop after N epochs in a row without a better held-out loss (default 3; 0 runs
                        every epoch); the best epoch's weights are exported, epoch 0 (the start) included
     --last             export the last epoch instead (the behaviour before generation 13's code)
+The correction's limit:
+    --clip C           residual mode: targets clipped to +-C x 400 cp (default 2, 800 cp), and the net
+                       exported with "clip": C so both players clamp its correction there (26 December
+                       2026: g243 mated king and queen against king in 20% of games, g059 in 71%)
 Reinforcing the result:
     --reinforce RHO    residual mode: the target leans RHO of the way from the teacher's score to the
                        game's result (+-400 cp); value mode uses --lam for the same thing
@@ -52,6 +56,10 @@ import torch.nn.functional as F
 
 INPUTS = 1203
 MOVES = 4160
+# A residual net's limit in units of 400 cp (--clip): its targets are clipped to +-CLIP, and the
+# export carries it, so the players clamp its correction to the same bound (rust/src/eval.rs,
+# src/AI/Evaluator.php). 2 (800 cp) for every net before 26 December 2026.
+CLIP = 2.0
 
 
 def load(pattern):
@@ -150,7 +158,7 @@ def value_target(r, lam, mode, args=None):
         # as +400 cp for the side that went on to win it and a loss as -400.
         s = (1 - args.reinforce) * s + args.reinforce * 400.0 * r["r"]
     if mode == "residual":  # the correction, in units of 400 cp, clipped
-        return max(-2.0, min(2.0, (s - r.get("h", 0)) / 400.0))
+        return max(-CLIP, min(CLIP, (s - r.get("h", 0)) / 400.0))
     return lam * r["r"] + (1 - lam) * math.tanh(s / 400.0)
 
 
@@ -333,6 +341,8 @@ def export(model, path, meta):
         "from": sd["efrom.weight"].tolist(), "to": sd["eto.weight"].tolist(), "writ": sd["ewrit.weight"].tolist(),
         "mbias": sd["mbias"].tolist(), "meta": meta,
     }
+    if meta["args"]["mode"] == "residual" and CLIP != 2.0:
+        out["clip"] = CLIP  # left out at 2, so a net trained as before is the same file as before
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w") as fh:
         json.dump(out, fh)
@@ -360,12 +370,16 @@ def main():
     ap.add_argument("--cookie-promo", type=float, default=0.0)
     ap.add_argument("--weight-special", type=float, default=1.0)
     ap.add_argument("--reinforce", type=float, default=0.0, help="residual mode: weight of the game result in the target")
+    ap.add_argument("--clip", type=float, default=2.0,
+                    help="residual mode: the correction's limit in units of 400 cp (targets clipped, players clamp to it)")
     ap.add_argument("--unpacked", action="store_true", help="build every batch in Python, as before 20 November (slower)")
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--patience", type=int, default=3,
                     help="early stopping: stop after this many epochs without a better held-out loss (0: run every epoch)")
     ap.add_argument("--last", action="store_true", help="export the last epoch, not the best one on held-out data")
     args = ap.parse_args()
+    global CLIP
+    CLIP = args.clip
     random.seed(args.seed)
     torch.manual_seed(args.seed)
     if args.device == "auto":

@@ -30,6 +30,9 @@ final class Net2
     public string $path;
     /** "value": the net is the evaluation; "residual": it is a correction added to the hand-written one. */
     public string $mode = 'value';
+    /** A residual net's limit, in units of 400 cp: its correction is clamped to +-clip (the net's "clip",
+     *  2 when it has none: every net before 26 December 2026 was trained and played at +-800 cp). */
+    public float $clip = 2.0;
 
     public static function load(string $path): self
     {
@@ -57,6 +60,7 @@ final class Net2
         }
         $n->bv = (float)$a['bv'];
         $n->mode = $a['mode'] ?? 'value';
+        $n->clip = isset($a['clip']) && (float)$a['clip'] > 0 ? (float)$a['clip'] : 2.0;
         return $n;
     }
 

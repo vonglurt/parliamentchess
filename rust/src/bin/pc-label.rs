@@ -8,6 +8,11 @@
 //! index, score, flags] per legal move), ply, r (the game's result for the side to move). Flags:
 //! 1 promotion, 2 Writ, 4 castling, 8 capture, 16 a Writ whose count would already crown. The shard is
 //! DIR/shard.jsonl.gz (through the system's gzip) and DIR/summary.json the totals.
+//!
+//! --teacher-net NET: the teacher's evaluation is the hand evaluation corrected by NET, as a net player's
+//! is, so the labels are what that net would see searching `depth` plies (expert iteration). Without it
+//! the teacher is the hand evaluation alone, as every label to 26 December 2026 was. `h` stays the hand
+//! evaluation either way, so a residual net still learns a correction to it.
 
 use parliament::eval::{Evaluator, Style};
 use parliament::game::{player, Game, Status};
@@ -32,6 +37,9 @@ struct Opts {
     max_plies: usize,
     workers: usize,
     job: String,
+    /// A net for the teacher's evaluation (--teacher-net): the teacher searches with the hand evaluation
+    /// corrected by it, as the champion's player does, so its labels are the champion's own view, deeper.
+    teacher_net: Option<String>,
 }
 
 fn opts() -> Result<Opts, String> {
@@ -47,6 +55,7 @@ fn opts() -> Result<Opts, String> {
         max_plies: 200,
         workers: 1,
         job: "local".into(),
+        teacher_net: None,
     };
     let a: Vec<String> = std::env::args().skip(1).collect();
     let mut i = 0;
@@ -70,6 +79,7 @@ fn opts() -> Result<Opts, String> {
             "--max-plies" => o.max_plies = n()? as usize,
             "--workers" => o.workers = n()? as usize,
             "--job" => o.job = v.clone(),
+            "--teacher-net" => o.teacher_net = Some(v.clone()),
             _ => return Err(format!("unknown option {k}")),
         }
         i += 2;
@@ -97,12 +107,20 @@ fn run_worker(o: &Opts, job: &str, wseed: u64) -> Result<Worker, String> {
     let mut lines = Vec::new();
     let mut results = Vec::new();
     let mut teacher_secs = 0.0;
+    let teacher_net = match &o.teacher_net {
+        Some(p) => Some(std::sync::Arc::new(parliament::net2::Net2::load(p)?)),
+        None => None,
+    };
     for gi in 0..o.games {
         let gs = wseed * 1000 + gi as u64;
         let mut rng = Rng::new(gs);
         let mut white = player(&o.player, gs)?;
         let mut black = player(&o.player, gs + 1)?;
-        let mut teacher = Search::new(Evaluator::new(Style::WHIG), o.depth, 0, gs);
+        let mut tev = Evaluator::new(Style::WHIG);
+        if let Some(net) = &teacher_net {
+            tev.net2 = Some(net.clone());
+        }
+        let mut teacher = Search::new(tev, o.depth, 0, gs);
         teacher.max_nodes = u64::MAX;
         let mut g = Game::new();
         let mut pending: Vec<(String, i8)> = Vec::new();

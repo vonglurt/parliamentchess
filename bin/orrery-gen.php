@@ -6,6 +6,7 @@ declare(strict_types=1);
  *
  *   php bin/orrery-gen.php DIR plan N | collect | sync [HOST] | chores    (the keeper's planner contract)
  *   php bin/orrery-gen.php DIR styles [--write]                         (the style rates of decided rows)
+ *   php bin/orrery-gen.php DIR scalars [--json]                         (which train settings help, from the screens)
  *
  * DIR is an Orrery Queue directory. The planner keeps its own state in DIR/parliament/ when that
  * folder exists (so it can share a queue such as grove with another project's planner), else in DIR:
@@ -35,6 +36,23 @@ declare(strict_types=1);
  *   - EVERY control.every-TH GENERATION CARRIES A CONTROL. The champion plays itself, 200 games
  *     (pc-NAME-control-KKK), beside the labelling; the row keeps it as control, so the noise of one
  *     gauntlet is measured on the chart and no longer inferred from an accident like g016.
+ *
+ * Variants and the screen (26 December 2026, after 184 challengers in a row lost to g059: Paul, "a series
+ * of gauntlets to rapidly train the generations, with verifications to which scalars to adjust"):
+ *   - "variants": {"w12": {"train": {"window": 12}}, "c1": {"train": {"clip": 1}}} trains the generation's
+ *     labels once per variant as well as the base (pc-NAME-train-VAR beside pc-NAME-train), each with its
+ *     settings laid over the base's train block. A variant the base already is is left out.
+ *   - "screen": {"games": 80, "floor": -1, "endgame": ["kqk", "krk", "kpk"], "sample": 100} plays every net
+ *     that moved against the champion in the Rust engine (rust/src/bin/pc-match.rs, pc-NAME-screen-VAR),
+ *     all on one seed so the variants' games pair opening by opening, then marks each in the endings whose
+ *     best play is known (rust/src/bin/pc-endgame.rs). The best screen plays the PHP gauntlet; if even it
+ *     is under z screen.floor the generation is decided on the screen, not elected, with no gauntlet.
+ *   - An elected variant's settings become the next generation's base (plan.adopt false: they do not),
+ *     and the row says which variant won. The verb scalars pools each variant's paired difference from
+ *     the base over every generation that carried it, and says whether to adjust the base.
+ *   Without "variants" (or with "screen": false) a generation is one net straight to its gauntlet, as before.
+ *   label.teacher "champion" (Rust labels): the teacher searches with the champion's net instead of the hand
+ *   evaluation alone (pc-label --teacher-net), about 1.5 times a label job's time at depth 3, 7 at depth 4.
  *
  * Jobs are told apart from other projects' by kind (pc-*): give grove's config.json a project
  * "parliament-chess" with these kinds, and the lanes that have PHP the capability "php".
@@ -283,6 +301,24 @@ function generation(array $gen, int $gi, array $have): array
         }
         return $out;
     };
+    // Variants (26 December 2026): one generation's labels trained several ways, each a setting or two
+    // changed from the base's train block; a short paired screen against the champion picks the one
+    // that plays the full gauntlet. Without "variants" and "screen" a generation is one net, as before.
+    $S = null;
+    $variants = ['base' => ['T' => $T, 'set' => [], 'train' => "pc-$name-train", 'screen' => attempt($have, "pc-$name-screen-base")]];
+    if (!empty($gen['variants']) && ($gen['screen'] ?? false) !== false) {
+        $S = (array)($gen['screen'] ?? []) + ['games' => 80, 'workers' => $G['workers'], 'endgame' => ['kqk', 'krk', 'kpk'],
+            'sample' => 100, 'floor' => -1.0, 'needs' => $G['needs']];
+        foreach ($gen['variants'] as $vn => $vs) {
+            $set = (array)($vs['train'] ?? []);
+            $TT = array_replace($T, $set);
+            // A variant the base already is (after an adoption, say) has nothing to show: left out.
+            if ($vn === 'base' || !preg_match('/^[a-z0-9]{1,12}$/', (string)$vn) || $TT == $T) {
+                continue;
+            }
+            $variants[$vn] = ['T' => $TT, 'set' => $set, 'train' => "pc-$name-train-$vn", 'screen' => attempt($have, "pc-$name-screen-$vn")];
+        }
+    }
     $labels = $ids('label', (int)$L['jobs']);
     $gaunts = $ids('gauntlet', (int)$G['jobs']);
     $confirms = $ids('confirm', (int)$C['jobs']);
@@ -291,7 +327,7 @@ function generation(array $gen, int $gi, array $have): array
     // A control is a measurement, not a gate: a job that failed its last retry, or that a person
     // stopped, leaves the control short rather than holding the generation's verdict forever.
     $settled = fn(array $ids) => count(array_filter($ids, fn($i) => in_array(state($have, $i), ['done', 'failed', 'stopped'], true))) === count($ids);
-    return ['name' => $name, 'gi' => $gi, 'L' => $L, 'T' => $T, 'G' => $G, 'B' => $B, 'C' => $C, 'labels' => $labels,
+    return ['name' => $name, 'gi' => $gi, 'L' => $L, 'T' => $T, 'G' => $G, 'B' => $B, 'C' => $C, 'S' => $S, 'variants' => $variants, 'labels' => $labels,
         'bookless' => ($gen['label']['book'] ?? true) === false, // label.book false: --no-book (code from 2026-11-20 on)
         'train' => "pc-$name-train", 'gaunts' => $gaunts, 'labelsDone' => $done($labels),
         'trainDone' => state($have, "pc-$name-train") === 'done', 'gauntDone' => $done($gaunts),
@@ -418,6 +454,13 @@ function rounded(array $v): array
     return ['games' => $v['games'], 'score' => round($v['score'], 4), 'se' => round($v['se'], 4), 'z' => round($v['z'], 2)];
 }
 
+/** The train job whose net a decided row played: its chosen variant's (since 26 December 2026), else
+ *  the generation's one train job. */
+function netOf(array $row): string
+{
+    return $row['train'] ?? 'pc-' . $row['name'] . '-train';
+}
+
 /** A net's weights as a digest, its meta left out (when and how it was trained, which always differs). */
 function weights(string $file): ?string
 {
@@ -435,14 +478,14 @@ function weights(string $file): ?string
  * earlier) is judged the same way. A cold start that kept epoch 0 is refused too: it is the untrained net.
  * A net not yet fetched is not judged here; its gauntlet judges it.
  */
-function unchanged(string $dir, array $g, ?array $champ): ?string
+function unchanged(string $dir, string $train, ?array $champ): ?string
 {
-    $file = rp($dir, $g['train'], 'net2.json');
+    $file = rp($dir, $train, 'net2.json');
     $mine = weights($file);
     if ($mine === null) {
         return null;
     }
-    if ($champ && $mine === weights(rp($dir, 'pc-' . $champ['name'] . '-train', 'net2.json'))) {
+    if ($champ && $mine === weights(rp($dir, netOf($champ), 'net2.json'))) {
         return "unchanged: its weights are champion {$champ['name']}'s, so it was not played";
     }
     $meta = json_decode((string)file_get_contents($file), true)['meta'] ?? [];
@@ -461,6 +504,87 @@ function controlsOf(array $g, ?array $champ): array
     return $champ && $g['G']['champion'] === 'champion' ? $g['controls'] : [];
 }
 
+const SETTLED = ['done', 'failed', 'stopped'];
+
+/** One variant's screen as the lane wrote it: pc-match's verdict and each ending's probe (null: not there). */
+function screenResult(string $dir, string $id, array $sets): ?array
+{
+    $m = json_decode((string)@file_get_contents(rp($dir, $id, 'match.json')), true);
+    if (!is_array($m) || !isset($m['score'], $m['games'])) {
+        return null;
+    }
+    $out = ['games' => (int)$m['games'], 'score' => (float)$m['score'], 'se' => (float)$m['se'], 'z' => (float)$m['z'],
+        'pairs' => array_map(fn($x) => (int)round(2 * (float)$x), $m['pairs'] ?? []), 'endgame' => []];
+    foreach ($sets as $set) {
+        $e = json_decode((string)@file_get_contents(rp($dir, $id, "endgame-$set.json")), true);
+        foreach ($e['rows'] ?? [] as $i => $r) {
+            $who = $i === 0 ? 'net' : 'champion';
+            $out['endgame'][$set][$who] = ['mates' => $r['mates'] ?? null, 'best' => $r['best'] ?? null, 'throws' => $r['throws_win'] ?? null];
+        }
+    }
+    return $out;
+}
+
+/**
+ * Where a generation's variants stand: which trains are settled, which nets moved (and so get a screen),
+ * which came back as their champion, every screen's result, and, once every screen is settled, the one
+ * chosen: the best screen score, the base on a tie (then the order the plan lists them). A failed train or
+ * screen leaves its variant out; if every screen failed, the base (or the first net that moved) is chosen
+ * unscreened. The choice is read from files that never change, so every pass makes the same one.
+ */
+function screens(string $dir, array $g, ?array $champ, array $have): array
+{
+    $out = ['trainsSettled' => true, 'settled' => true, 'moved' => [], 'same' => [], 'results' => [], 'chosen' => null];
+    foreach ($g['variants'] as $vn => $v) {
+        $st = state($have, $v['train']);
+        if (!in_array($st, SETTLED, true)) {
+            $out['trainsSettled'] = false;
+            continue;
+        }
+        if ($st !== 'done') {
+            $out['same'][$vn] = "its training $st";
+            continue;
+        }
+        if (($why = unchanged($dir, $v['train'], $champ)) !== null) {
+            $out['same'][$vn] = $why;
+            continue;
+        }
+        $out['moved'][$vn] = true;
+        $sst = state($have, $v['screen']);
+        if (!in_array($sst, SETTLED, true)) {
+            $out['settled'] = false;
+        } elseif ($sst === 'done' && ($r = screenResult($dir, $v['screen'], (array)$g['S']['endgame'])) !== null) {
+            $out['results'][$vn] = $r;
+        }
+    }
+    if ($out['trainsSettled'] && $out['settled'] && $out['moved']) {
+        $best = null;
+        foreach ($out['results'] as $vn => $r) {
+            if ($best === null || $r['score'] > $out['results'][$best]['score']) {
+                $best = $vn;
+            }
+        }
+        $out['chosen'] = $best ?? (isset($out['moved']['base']) ? 'base' : array_key_first($out['moved']));
+    }
+    return $out;
+}
+
+/** A variant's line in the row: what it changed, how its net trained, and its screen. */
+function variantRow(string $dir, array $v, ?array $result, ?string $same): array
+{
+    $meta = json_decode((string)@file_get_contents(rp($dir, $v['train'], 'net2.json')), true)['meta'] ?? [];
+    $best = null;
+    foreach ($meta['history'] ?? [] as $h) {
+        if (($h['epoch'] ?? null) === ($meta['bestEpoch'] ?? -1)) {
+            $best = $h;
+        }
+    }
+    return ['set' => (object)$v['set'], 'train' => $v['train'], 'positions' => $meta['positions'] ?? null, 'bestEpoch' => $meta['bestEpoch'] ?? null,
+        'valValueMSE' => $best['valValueMSE'] ?? null, 'valPolicyTop1' => $best['valPolicyTop1'] ?? null]
+        + ($result ? ['screen' => rounded($result), 'pairs' => $result['pairs'], 'endgame' => $result['endgame']] : [])
+        + ($same !== null ? ['unchanged' => $same] : []);
+}
+
 /**
  * Elections: decide every generation whose gauntlet is complete, or whose net came back unchanged.
  * Runs at the start of each pass. $pending tells the pass what is undecided and why: confirm, the
@@ -470,7 +594,7 @@ function controlsOf(array $g, ?array $champ): array
  */
 function decide(string $dir, string $state, ?array &$pending = null): array
 {
-    $pending = ['confirm' => [], 'refused' => [], 'moved' => []];
+    $pending = ['confirm' => [], 'refused' => [], 'moved' => [], 'screen' => [], 'chosen' => []];
     $plan = json_decode((string)file_get_contents("$state/plan.json"), true);
     $have = jobs($dir);
     $rows = json_decode((string)@file_get_contents("$state/generations.json"), true) ?: [];
@@ -487,14 +611,47 @@ function decide(string $dir, string $state, ?array &$pending = null): array
         $politics = ['writs' => 0, 'elections' => 0, 'crownMoves' => 0, 'coronations' => 0, 'promotions' => 0];
         $rounds = [];
         $styles = null;
-        $same = $g['trainDone'] && !$g['gauntStarted'] ? unchanged($dir, $g, $champ) : null;
-        if ($g['trainDone'] && !$g['gauntStarted'] && $same === null) {
-            $pending['moved'][$g['name']] = true; // looked at: the pass may give it a gauntlet
+        $scr = null;
+        $chosen = null;
+        $screenedOut = null;
+        if ($g['S']) {
+            // Variants: every net that moved is screened; the best screen goes on to the gauntlet, unless
+            // even it is under screen.floor, when the generation is decided on its screen alone.
+            $scr = screens($dir, $g, $champ, $have);
+            foreach ($scr['moved'] as $vn => $_) {
+                $pending['screen'][$g['name']][$vn] = true;
+            }
+            if (!$scr['trainsSettled'] || !$scr['settled']) {
+                continue;
+            }
+            $same = $scr['moved'] ? null : ($scr['same']['base'] ?? 'no variant was trained');
+            if ($scr['moved']) {
+                $chosen = $scr['chosen'];
+                $g['train'] = $g['variants'][$chosen]['train'];
+                $top = $scr['results'][$chosen] ?? null;
+                if ($top !== null && $top['z'] < (float)$g['S']['floor']) {
+                    $screenedOut = $top;
+                } else {
+                    $pending['chosen'][$g['name']] = $chosen;
+                }
+            }
+        } else {
+            $same = $g['trainDone'] && !$g['gauntStarted'] ? unchanged($dir, $g['train'], $champ) : null;
+            if ($g['trainDone'] && !$g['gauntStarted'] && $same === null) {
+                $pending['moved'][$g['name']] = true; // looked at: the pass may give it a gauntlet
+            }
         }
         if ($same !== null) {
             $v = null;
             $elected = false;
             $why = $same;
+        } elseif ($screenedOut !== null) {
+            // The best of several screens is a lucky draw as often as not, so a best under the floor
+            // says every variant is weaker than the champion: the gauntlet would only measure how much.
+            $v = $screenedOut;
+            $elected = false;
+            $why = sprintf('screened out: its best variant, %s, scored %.3f (z %+.2f) in %d games against the champion, under the floor of z %+.1f, so it played no gauntlet',
+                $chosen, $top['score'], $top['z'], $top['games'], (float)$g['S']['floor']);
         } elseif (!$g['gauntDone']) {
             continue;
         } else {
@@ -504,6 +661,7 @@ function decide(string $dir, string $state, ?array &$pending = null): array
             $political = $politics['elections'] >= $minElections;
             $elected = $strong && $political;
             $why = $elected ? 'stronger, and it holds elections' : (!$strong ? 'not stronger by the bar' : 'stronger, but it held fewer than ' . $minElections . ' election(s)');
+            $why .= $chosen !== null ? " (variant $chosen)" : '';
             if ($elected && $g['confirms']) {
                 if (!$g['confirmDone']) {
                     $pending['confirm'][$g['name']] = rounded($v);
@@ -526,7 +684,7 @@ function decide(string $dir, string $state, ?array &$pending = null): array
                 }
                 $floor = (float)$g['C']['z'];
                 $elected = $all['z'] > $bar && $v2['z'] > $floor;
-                $why = $elected ? 'stronger, confirmed by a second gauntlet, and it holds elections'
+                $why = $elected ? 'stronger, confirmed by a second gauntlet, and it holds elections' . ($chosen !== null ? " (variant $chosen)" : '')
                     : sprintf('not confirmed: z %+.2f in its first gauntlet, %+.2f in the second (floor %.1f), %+.2f over the %d games pooled (bar %.1f)',
                         $v['z'], $v2['z'], $floor, $all['z'], $all['games'], $bar);
                 $v = $all;
@@ -542,11 +700,12 @@ function decide(string $dir, string $state, ?array &$pending = null): array
             continue;
         }
         // Generation timing: lane-seconds per stage, wall clock from the first start to the last end.
-        $stage = ['label' => 0.0, 'train' => 0.0, 'gauntlet' => 0.0] + ($controls ? ['control' => 0.0] : []);
+        $stage = ['label' => 0.0, 'train' => 0.0, 'gauntlet' => 0.0] + ($scr ? ['screen' => 0.0] : []) + ($controls ? ['control' => 0.0] : []);
         $first = PHP_INT_MAX;
         $last = 0;
         $hosts = [];
-        foreach (array_merge($g['labels'], [$g['train']], $g['gaunts'], $g['confirms'], $controls) as $id) {
+        $trains = $scr ? array_merge(array_column($g['variants'], 'train'), array_column($g['variants'], 'screen')) : [$g['train']];
+        foreach (array_merge($g['labels'], $trains, $g['gaunts'], $g['confirms'], $controls) as $id) {
             $j = $have[$id]['job'] ?? null;
             if (!$j) {
                 continue;
@@ -586,6 +745,11 @@ function decide(string $dir, string $state, ?array &$pending = null): array
             // The challenger's opening character over all its games, the Known Tree's seven rules: a
             // verdict says how strong a generation is, these say how it plays.
             + ($styles ? ['styles' => styleRates($styles)] : [])
+            // The variants: what each changed, its training, its screen (paired points per opening, so
+            // the scalars verb can compare it with the base game for game), its endings.
+            + ($scr ? ['variant' => $chosen, 'train' => $g['train'], 'screenedOut' => $screenedOut !== null,
+                'variants' => array_map(fn($vn) => variantRow($dir, $g['variants'][$vn], $scr['results'][$vn] ?? null, $scr['same'][$vn] ?? null),
+                    array_combine(array_keys($g['variants']), array_keys($g['variants'])))] : [])
             + ['labels' => $labels, 'device' => $train['device'] ?? null,
             'valValueMSE' => $lastEpoch['valValueMSE'] ?? null, 'valPolicyTop1' => $lastEpoch['valPolicyTop1'] ?? null,
             'laneSeconds' => array_map(fn($x) => round($x, 1), $stage), 'wallSeconds' => $last > 0 ? $last - $first : null,
@@ -607,8 +771,9 @@ function decide(string $dir, string $state, ?array &$pending = null): array
  * written into plan.json as a copy of it (g006 -> g007), until N generations are listed. So the
  * chain runs on by itself, a generation after each verdict, with nobody watching.
  */
-function extendPlan(string $state, array $decided): void
+function extendPlan(string $state, array $rows): void
 {
+    $decided = array_column($rows, 'name');
     $plan = json_decode((string)file_get_contents("$state/plan.json"), true);
     $max = (int)($plan['continue']['max'] ?? 0);
     $gens = $plan['generations'] ?? [];
@@ -618,6 +783,17 @@ function extendPlan(string $state, array $decided): void
     }
     $next = $last;
     $next['name'] = sprintf('g%03d', (int)substr($last['name'], 1) + 1);
+    unset($next['adopted']);
+    // A variant that was elected is the recipe that won: the next generation's base trains its way, and
+    // the variant, now the base itself, drops out (generation() leaves out a variant equal to the base).
+    // plan.adopt false keeps the base as it was.
+    $row = array_column($rows, null, 'name')[$last['name']] ?? [];
+    $won = $row['variant'] ?? 'base';
+    if (!empty($row['elected']) && $won !== 'base' && ($plan['adopt'] ?? true) !== false && isset($row['variants'][$won]['set'])) {
+        $set = (array)$row['variants'][$won]['set'];
+        $next['train'] = array_replace($next['train'] ?? [], $set);
+        $next['adopted'] = ['from' => $last['name'], 'variant' => $won, 'train' => $set];
+    }
     $plan['generations'][] = $next;
     $tmp = "$state/plan.json.tmp";
     file_put_contents($tmp, json_encode($plan, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
@@ -647,7 +823,7 @@ function publish(string $dir, string $state): void
     $want = ['docs/data/generations.json' => (string)file_get_contents("$state/generations.json"),
         'docs/data/lineage.tsv' => (string)@file_get_contents("$state/lineage.tsv")];
     foreach ($rows as $r) {
-        if (!empty($r['elected']) && is_file($net = rp($dir, 'pc-' . $r['name'] . '-train', 'net2.json'))) {
+        if (!empty($r['elected']) && is_file($net = rp($dir, netOf($r), 'net2.json'))) {
             $want["models/{$r['name']}.json"] = (string)file_get_contents($net);
         }
     }
@@ -703,7 +879,7 @@ if ($verb === 'plan') {
         exit(0);
     }
     $rowsNow = decide($dir, $state, $pending);
-    extendPlan($state, array_column($rowsNow, 'name'));
+    extendPlan($state, $rowsNow);
     publish($dir, $state);
     $plan = json_decode((string)file_get_contents("$state/plan.json"), true);
     $have = jobs($dir);
@@ -738,7 +914,7 @@ if ($verb === 'plan') {
         }
         $afterHost = $lanes ? 'pc-prep2-{host}-' . $d['hash'] : null;
         $champ = championBefore($state, $gi);
-        $champSend = $champ ? [['src' => rp($dir, 'pc-' . $champ['name'] . '-train', 'net2.json'), 'dst' => "pc-data/$name/champion.json"]] : [];
+        $champSend = $champ ? [['src' => rp($dir, netOf($champ), 'net2.json'), 'dst' => "pc-data/$name/champion.json"]] : [];
         $spec2 = fn(string $s) => $s === 'champion' ? ($champ ? 'medium+net2:$HOME/pc-data/' . $name . '/champion.json' : 'medium') : $s;
         // plan.priority "high" puts label and gauntlet jobs ahead of the standing work (training is always high).
         $common = fn(array $j) => job($j + array_filter(['after_host' => $afterHost, 'gen' => $name, 'replan' => true,
@@ -749,20 +925,31 @@ if ($verb === 'plan') {
             }
             $room--;
             $L = $g['L'];
+            // label.teacher "champion" (Rust labels only): the teacher searches with the champion's net, as
+            // its player does (pc-label --teacher-net), where it otherwise searches with the hand evaluation.
+            $netTeacher = ($L['teacher'] ?? 'hand') === 'champion' && $champ && ($L['engine'] ?? 'php') === 'rust';
             $out[] = $common(['id' => $id, 'kind' => 'pc-label', 'title' => "Parliament $name: label at depth {$L['depth']} ($id)",
-                'needs' => $L['needs'], 'send' => $L['player'] === 'champion' ? $champSend : [], 'stage' => 'label',
+                'needs' => $L['needs'], 'send' => $L['player'] === 'champion' || $netTeacher ? $champSend : [], 'stage' => 'label',
                 // label.engine "rust": the Rust labeller (rust/, the same labels as label.php, checked
                 // position by position by its pc-parity), built by this generation's setup job.
                 'cmd' => prelude($lanes ? $d['hash'] : '') . (($L['engine'] ?? 'php') === 'rust' ? 'rust/target/release/pc-label' : 'sh bin/php bin/label.php') . ' --job ' . $id . ' --games ' . (int)$L['games'] . ' --workers ' . (int)$L['workers']
                     . ' --depth ' . (int)$L['depth'] . ' --every ' . (int)$L['every'] . ' --seed ' . (($gi + 1) * 1000 + $k + 1)
-                    . ' --player "' . $spec2($L['player']) . '"' . (!empty($g['bookless']) ? ' --no-book' : '') . ' --out "$HOME/pc-out/' . $id . '"',
+                    . ' --player "' . $spec2($L['player']) . '"' . (!empty($g['bookless']) ? ' --no-book' : '')
+                    . ($netTeacher ? ' --teacher-net "$HOME/pc-data/' . $name . '/champion.json"' : '') . ' --out "$HOME/pc-out/' . $id . '"',
                 'fetch' => "pc-out/$id"]);
         }
-        if ($g['labelsDone'] && !isset($have[$g['train']]) && count($out) < $n) {
-            $T = $g['T'];
+        // One train job a variant (the base's alone without variants), each from the same labels.
+        foreach ($g['variants'] as $vn => $var) {
+            if (!$g['labelsDone'] || isset($have[$var['train']]) || count($out) >= $n) {
+                continue;
+            }
+            $T = $var['T'];
+            // Each variant its own label folder: a lane that trains two of them must not hand the base
+            // the older shards a wider window sent.
+            $lab = $vn === 'base' ? "pc-data/$name/labels" : "pc-data/$name/labels-$vn";
             $send = [];
             foreach ($g['labels'] as $id) {
-                $send[] = ['src' => rp($dir, $id, 'shard.jsonl.gz'), 'dst' => "pc-data/$name/labels/$id.jsonl.gz"];
+                $send[] = ['src' => rp($dir, $id, 'shard.jsonl.gz'), 'dst' => "$lab/$id.jsonl.gz"];
             }
             // A replay window: train.window = N also trains on the labels of the N-1 generations before,
             // so a generation can label fewer new positions (labelling is most of a generation's time).
@@ -770,7 +957,7 @@ if ($verb === 'plan') {
                 $old = generation($plan['generations'][$gi - $back], $gi - $back, $have);
                 foreach ($old['labels'] as $id) {
                     if (is_file(rp($dir, $id, 'shard.jsonl.gz'))) {
-                        $send[] = ['src' => rp($dir, $id, 'shard.jsonl.gz'), 'dst' => "pc-data/$name/labels/$id.jsonl.gz"];
+                        $send[] = ['src' => rp($dir, $id, 'shard.jsonl.gz'), 'dst' => "$lab/$id.jsonl.gz"];
                     }
                 }
             }
@@ -793,14 +980,54 @@ if ($verb === 'plan') {
                     $flags .= ' ' . $flag . ' ' . round($v, 3);
                 }
             }
-            $o = '"$HOME/pc-out/' . $g['train'] . '"';
-            $out[] = $common(['id' => $g['train'], 'kind' => 'pc-train', 'title' => "Parliament $name: train the net", 'needs' => $T['needs'],
+            // The trainer's other settings, given only when a plan sets them (a variant, mostly).
+            foreach (['clip' => '--clip', 'lr' => '--lr', 'wd' => '--wd', 'temp' => '--temp', 'beta' => '--beta'] as $k => $flag) {
+                if (isset($T[$k])) {
+                    $flags .= ' ' . $flag . ' ' . (float)$T[$k];
+                }
+            }
+            foreach (['patience' => '--patience', 'seed' => '--seed'] as $k => $flag) {
+                if (isset($T[$k])) {
+                    $flags .= ' ' . $flag . ' ' . (int)$T[$k];
+                }
+            }
+            $o = '"$HOME/pc-out/' . $var['train'] . '"';
+            $out[] = $common(['id' => $var['train'], 'kind' => 'pc-train', 'title' => "Parliament $name: train the net" . ($vn === 'base' ? '' : " (variant $vn)"), 'needs' => $T['needs'],
                 'after' => $g['labels'], 'send' => $send, 'stage' => 'train', 'priority' => 'high',
-                'cmd' => prelude($lanes ? $d['hash'] : '') . 'mkdir -p ' . $o . '; "$PY" train/train_torch.py --data "$HOME/pc-data/' . $name . '/labels/*.jsonl.gz"'
+                'cmd' => prelude($lanes ? $d['hash'] : '') . 'mkdir -p ' . $o . '; "$PY" train/train_torch.py --data "$HOME/' . $lab . '/*.jsonl.gz"'
                     . ' --epochs ' . (int)$T['epochs'] . ' --h1 ' . (int)$T['h1'] . ' --h2 ' . (int)$T['h2'] . ' --batch ' . (int)$T['batch'] . $init
                     . ' --mode ' . escapeshellarg((string)$T['mode']) . ' --lam ' . (float)$T['lam'] . $flags
                     . ' --out ' . $o . '/net2.json > ' . $o . '/train.log 2>&1',
-                'fetch' => "pc-out/{$g['train']}"]);
+                'fetch' => "pc-out/{$var['train']}"]);
+        }
+        // The screens: every variant's net that moved plays pc-match against the champion, all on one
+        // seed, so their games pair opening by opening, and then the known endings (pc-endgame probe;
+        // the base's screen probes the champion too). The Rust engine plays the gauntlet's games about
+        // seven times faster than PHP; the verdict that elects is still the PHP gauntlet's.
+        foreach (array_keys($pending['screen'][$name] ?? []) as $vn) {
+            $var = $g['variants'][$vn];
+            $id = $var['screen'];
+            if (isset($have[$id]) || count($out) >= $n || $room <= 0) {
+                continue;
+            }
+            $room--;
+            $S = $g['S'];
+            $net = 'medium+net2:$HOME/pc-data/' . $name . '/net2-' . $vn . '.json';
+            $vs = $spec2($g['G']['champion']);
+            $sets = array_values(array_filter((array)$S['endgame'], fn($x) => is_string($x) && preg_match('/^[a-z]{3,5}$/', $x)));
+            $who = $net . ($vn === 'base' && $champ ? ',' . $vs : '');
+            $o = '"$HOME/pc-out/' . $id . '"';
+            $out[] = $common(['id' => $id, 'kind' => 'pc-gauntlet', 'title' => "Parliament $name: screen variant $vn ($id)", 'needs' => $S['needs'], 'stage' => 'screen',
+                'send' => array_merge([['src' => rp($dir, $var['train'], 'net2.json'), 'dst' => "pc-data/$name/net2-$vn.json"]], $champ ? $champSend : []),
+                'cmd' => prelude($lanes ? $d['hash'] : '') . 'mkdir -p ' . $o . '; rust/target/release/pc-match --a "' . $net . '" --b "' . $vs . '" --games ' . (int)$S['games']
+                    . ' --workers ' . (int)$S['workers'] . ' --seed ' . (($gi + 1) * 1000 + 801) . ' --opening-random 2 --max-plies 300 > ' . $o . '/match.json.tmp || exit 1; '
+                    . 'mv ' . $o . '/match.json.tmp ' . $o . '/match.json'
+                    . ($sets ? '; for s in ' . implode(' ', $sets) . '; do rust/target/release/pc-endgame probe $s --players "' . $who . '" --sample ' . (int)$S['sample']
+                        . ' --workers ' . (int)$S['workers'] . ' --seed 7 > ' . $o . '/endgame-$s.json || exit 1; done' : ''),
+                'fetch' => "pc-out/$id"]);
+        }
+        if ($g['S'] && isset($pending['chosen'][$name])) {
+            $g['train'] = $g['variants'][$pending['chosen'][$name]]['train']; // the net the gauntlet plays
         }
         // One round of games against the champion: the gauntlet, its confirmation, or the control.
         // NET is the net under test as the lane will hold it; each round has its own seeds.
@@ -826,7 +1053,7 @@ if ($verb === 'plan') {
         }
         // A gauntlet only for a net decide() has looked at and found moved; a refused net waits for its
         // control and is decided without one.
-        if ($g['trainDone'] && ($g['gauntStarted'] || isset($pending['moved'][$name]))) {
+        if ($g['S'] ? isset($pending['chosen'][$name]) : ($g['trainDone'] && ($g['gauntStarted'] || isset($pending['moved'][$name])))) {
             foreach ($g['gaunts'] as $k => $id) {
                 if (isset($have[$id]) || count($out) >= $n || $room <= 0) {
                     continue;
@@ -867,6 +1094,12 @@ if ($verb === 'collect') {
             $r['name'], $played, $r['bar'], $r['politics']['elections'] ?? 0,
             $r['elected'] ? 'ELECTED' : 'not elected (' . ($r['why'] ?? '') . ')', $r['labels'],
             $r['laneSeconds']['label'], $r['laneSeconds']['train'], $r['laneSeconds']['gauntlet'], $r['wallSeconds'] ?? '-');
+        foreach ($r['variants'] ?? [] as $vn => $v) {
+            printf("      %s%-10s %-26s %s\n", ($r['variant'] ?? '') === $vn ? '* ' : '  ', $vn, json_encode((object)($v['set'] ?? [])),
+                isset($v['screen']) ? sprintf('screen %.3f (z %+.2f, %d games)%s', $v['screen']['score'], $v['screen']['z'], $v['screen']['games'],
+                    implode('', array_map(fn($k, $e) => sprintf(', %s mates %.0f%%', $k, 100 * ($e['net']['mates'] ?? 0)), array_keys($v['endgame'] ?? []), $v['endgame'] ?? [])))
+                : ($v['unchanged'] ?? 'no screen'));
+        }
     }
     foreach ($pending['confirm'] as $name => $v) {
         printf("%s  over the bar at z %.2f in its first gauntlet: its second is under way\n", $name, $v['z']);
@@ -906,6 +1139,73 @@ if ($verb === 'styles') {
         rename("$state/generations.json.tmp", "$state/generations.json");
     }
     echo $write ? "styles added to $added row(s)\n" : "(read only: --write adds them to the rows that have none)\n";
+    exit(0);
+}
+
+/*
+ * scalars [--json]: which settings help. Every generation with variants screened each of them on the
+ * base's seeds, so a variant and the base played the same openings against the same champion: the
+ * difference, opening by opening, is the setting's effect with the openings' luck taken out. Pooled over
+ * every generation that carried the variant, it says to adjust the base (z over 2), to leave it (z under
+ * -2), or how many more openings would settle it. The endings say where: each one's mating rate against
+ * the base's.
+ */
+if ($verb === 'scalars') {
+    $rows = json_decode((string)@file_get_contents("$state/generations.json"), true) ?: [];
+    $by = [];
+    foreach ($rows as $r) {
+        $base = $r['variants']['base'] ?? null;
+        if (!$base || empty($base['pairs'])) {
+            continue;
+        }
+        foreach ($r['variants'] as $vn => $v) {
+            if ($vn === 'base' || empty($v['pairs']) || count($v['pairs']) !== count($base['pairs'])) {
+                continue;
+            }
+            $key = $vn . ' ' . json_encode((object)($v['set'] ?? []));
+            $by[$key] ??= ['variant' => $vn, 'set' => (object)($v['set'] ?? []), 'generations' => [], 'diffs' => [], 'chosen' => 0, 'elected' => 0, 'endgame' => []];
+            $by[$key]['generations'][] = $r['name'];
+            foreach ($v['pairs'] as $i => $p) {
+                $by[$key]['diffs'][] = ($p - $base['pairs'][$i]) / 4; // per game: a pair's points are 0..2, kept doubled
+            }
+            $by[$key]['chosen'] += (int)(($r['variant'] ?? '') === $vn);
+            $by[$key]['elected'] += (int)(($r['variant'] ?? '') === $vn && !empty($r['elected']));
+            foreach ($v['endgame'] ?? [] as $set => $e) {
+                if (isset($e['net']['mates'], $base['endgame'][$set]['net']['mates'])) {
+                    $by[$key]['endgame'][$set][] = $e['net']['mates'] - $base['endgame'][$set]['net']['mates'];
+                }
+            }
+        }
+    }
+    $out = [];
+    foreach ($by as $b) {
+        $n = count($b['diffs']);
+        $mean = $n ? array_sum($b['diffs']) / $n : 0.0;
+        $sd = $n > 1 ? sqrt(array_sum(array_map(fn($x) => ($x - $mean) ** 2, $b['diffs'])) / ($n - 1)) : 0.0;
+        $se = $n ? $sd / sqrt($n) : 0.0;
+        $z = $se > 0 ? $mean / $se : 0.0;
+        // Openings still needed for |mean| to stand two standard errors clear, at this spread.
+        $need = $mean != 0.0 && $sd > 0 ? max(0, (int)ceil((2 * $sd / abs($mean)) ** 2) - $n) : null;
+        $say = $z > 2 ? 'helps: adjust the base to it' : ($z < -2 ? 'hurts: leave the base as it is'
+            : ($need === null ? 'no difference seen' : "not settled: about $need more openings"));
+        $out[] = ['variant' => $b['variant'], 'set' => $b['set'], 'generations' => count($b['generations']), 'openings' => $n,
+            'diff' => round($mean, 4), 'se' => round($se, 4), 'z' => round($z, 2), 'chosen' => $b['chosen'], 'elected' => $b['elected'],
+            'endgame' => array_map(fn($xs) => round(array_sum($xs) / count($xs), 3), $b['endgame']), 'verdict' => $say];
+    }
+    if (in_array('--json', $argv, true)) {
+        echo json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
+        exit(0);
+    }
+    if (!$out) {
+        echo "no generation has screened variants yet\n";
+        exit(0);
+    }
+    printf("%-10s %-28s %5s %8s %8s %6s %7s  %-26s %s\n", 'variant', 'changes', 'gens', 'openings', 'v base', 'z', 'chosen', 'endings (mates v base)', 'verdict');
+    foreach ($out as $o) {
+        $eg = implode(' ', array_map(fn($k, $x) => sprintf('%s %+.0f%%', $k, 100 * $x), array_keys($o['endgame']), $o['endgame']));
+        printf("%-10s %-28s %5d %8d %+8.3f %+6.2f %3d/%-3d  %-26s %s\n", $o['variant'], json_encode($o['set']), $o['generations'], $o['openings'],
+            $o['diff'], $o['z'], $o['chosen'], $o['generations'], $eg, $o['verdict']);
+    }
     exit(0);
 }
 

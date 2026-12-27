@@ -125,8 +125,9 @@ value  = tanh(wv · h2 + bv)                                     the side to mov
 policy = softmax over legal moves of  mbias[m] + h2 · (from[f] + to[t])   (a Writ: h2 · writ[sq])
 ```
 
-The champion is a **residual** net: its raw value, clipped to ±2 and scaled by 400, is a correction in
-centipawns added to the hand-written evaluation, so a net that knows nothing plays exactly like the
+The champion is a **residual** net: its raw value, clipped to ±C and scaled by 400, is a correction in
+centipawns added to the hand-written evaluation (C is the net's `clip`, 2 when it has none, as every net
+to 26 December 2026; `--clip` in the trainer sets it, and both players clamp to it), so a net that knows nothing plays exactly like the
 hand-written player. A player `medium+net2:champion` uses the corrected evaluation at every leaf of
 its 2-ply search and the policy to order moves. The policy proposes; the search disposes. In the
 champion's games, its played move is the policy's own favourite about one time in five
@@ -137,7 +138,12 @@ clipping, the value, every move's logit and probability, and the strongest conne
 the signal). The server stores it with each move, and the client draws it as **MIND**.
 
 The Rust port (`rust/src/net2.rs`, `sensors.rs`) computes the same numbers; `pc-parity` checks it
-against `php tools/rust_parity.php` (0 differences on 1,218 positions).
+against `php tools/rust_parity.php` (0 differences on 1,218 positions; with a net, `rust_parity.php --net
+FILE` and `pc-parity VECTORS FILE` also compare the corrected evaluation, 0 differences at C = 2 and 0.25).
+
+`python train/boards.py --data 'LABELS' --nets NAME=FILE,...` marks nets against the teacher board type by
+board type (opening, middlegame, endgame, pawn and mating endings, positions where a Writ could crown): the
+value error, the side of zero, the policy's top move, the correction's size.
 
 ## 5. Training
 
@@ -145,7 +151,10 @@ Depth is paid for once, offline: a teacher searches one ply deeper than the play
 learns, in one look, what the teacher saw.
 
 1. **Labels** (`bin/label.php`, or `rust/` `pc-label` on the fleet): games are played with the current
-   champion; every position is searched by the teacher (depth 3), which scores every legal move.
+   champion; every third position is searched by the teacher (depth 3 to g031, depth 4 from g032), which
+   scores every legal move. The teacher's evaluation is the hand-written one; `pc-label --teacher-net FILE`
+   corrects it with a net, as a net player's is (expert iteration; about 14 times the teacher's time at
+   depth 4).
 2. **Targets** (`train/train_torch.py`): the value target is the teacher's score minus the hand
    evaluation (residual mode), leaning a little (`--reinforce 0.1`) toward the game's result; the
    policy target is a softmax of the teacher's move scores at a temperature of 60 cp. Small bonuses
@@ -155,8 +164,9 @@ learns, in one look, what the teacher saw.
    generations' labels. **Early stopping:** after three epochs without a better held-out loss the run
    stops and the best epoch is exported.
 
-The champion, generation 15: 211,142 positions (189,857 train, 21,285 held out), 10 epochs on a GTX
-1080 Ti in 280 s, best epoch 7 exported (`models/g015.json`, `meta`). On the fleet's Pascal cards
+Three generations have been elected: g005 and g015 (21 November) and g059 (15 December, confirmed by a
+second gauntlet). g059 trained on 210,785 positions of three generations' labels, warm from g015, and
+its best held-out epoch was the first (`models/g059.json`, `meta`). On the fleet's Pascal cards
 PyTorch 2.14.1+cu126 runs eagerly (`train/requirements-pascal.txt`).
 
 ![How the champion stopped training](media/training/fig-gen-earlystop.png)
@@ -173,9 +183,16 @@ the other projects' planners.
 | --- | --- | --- |
 | `pc-prep` | every lane, once per code version | The **committed** code (`git archive HEAD`) unpacked, the tests run, the Rust labeller built; a PyTorch venv on GPU lanes |
 | `pc-label` ×30 | CPU lanes | Self-play with the champion, every position labelled by the teacher; a worker per core |
-| `pc-train` ×1 | a GPU lane | The new net, warm-started from the champion |
+| `pc-train` ×1, or one a variant | a GPU lane | The new net, warm-started from the champion; with `variants`, one net per variant (`pc-gNNN-train-VAR`), the base's settings with a few changed |
+| `pc-gauntlet`, stage `screen` | CPU lanes | With `variants`: each net that moved plays 80 games against the champion in the Rust engine (`rust/src/bin/pc-match.rs`), all on one seed so they pair opening by opening, then is marked in the solved endings (`rust/src/bin/pc-endgame.rs`); the best goes on to the gauntlet, and a best under `screen.floor` ends the generation with none |
 | `pc-gauntlet` | CPU lanes | 200 games, challenger against champion |
 | verdict | the planner | Elected only if the score beats 0.5 by more than 2 standard errors **and** the challenger held at least one election; the verdict is committed and pushed (`docs/data/generations.json`, `lineage.tsv`, and `models/gNNN.json` when elected) |
+
+An elected variant's settings become the next generation's base. `php bin/orrery-gen.php QUEUE scalars`
+pools every variant's paired difference from the base over the generations that carried it and says
+whether to adjust the base. `pc-endgame solve SET` solves an ending (kqk, krk, kpk, kbnk, kbbk) under the
+game's own rules and compares it with chess: a Writ with nobody left to vote is a free pass, which wins
+12,012 of chess's king-and-pawn draws.
 
 Each generation is pinned to a commit, so a report can name the code it ran and nothing half-written
 reaches a lane. Failed label or gauntlet jobs are retried with the same seed. The planner keeps only a

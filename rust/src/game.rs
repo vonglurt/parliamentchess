@@ -96,6 +96,7 @@ pub fn player(spec: &str, seed: u64) -> Result<Search, String> {
         "easy" => (1, 60),
         "medium" => (2, 12),
         "hard" => (3, 0),
+        "deep" => (4, 0), // the labeler's teacher as a player (26 December 2026)
         _ => return Err(format!("unknown level {level}")),
     };
     let st = Style::by_name(style).ok_or(format!("unknown style {style}"))?;

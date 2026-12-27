@@ -20,6 +20,9 @@ pub struct Net2 {
     pub mbias: Vec<f64>,
     /// "residual": a correction added to the hand evaluation; otherwise the net is the evaluation.
     pub residual: bool,
+    /// A residual net's limit, in units of 400 cp: its correction is clamped to +-clip (the net's "clip",
+    /// 2 when it has none: every net before 26 December 2026 was trained and played at +-800 cp).
+    pub clip: f64,
 }
 
 impl Net2 {
@@ -45,6 +48,7 @@ impl Net2 {
             writ: rows("writ"),
             mbias: vec("mbias"),
             residual: a.get("mode").map(|v| v.str() == "residual").unwrap_or(false),
+            clip: a.get("clip").map(|v| v.f64()).filter(|c| *c > 0.0).unwrap_or(2.0),
         })
     }
 

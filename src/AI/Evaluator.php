@@ -88,7 +88,7 @@ final class Evaluator
         $white = $this->white($p);
         if ($this->net2 !== null && $this->net2Eval) {
             // Residual: the hand-written evaluation, corrected by what the deeper teacher saw.
-            $corr = max(-2.0, min(2.0, $this->net2->raw($p)));
+            $corr = max(-$this->net2->clip, min($this->net2->clip, $this->net2->raw($p)));
             $white += (int)round(($p->side === 1 ? 400 : -400) * $corr);
         }
         if ($this->net !== null && $this->netWeight > 0) {

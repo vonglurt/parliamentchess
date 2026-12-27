@@ -369,5 +369,165 @@ $p = run($dir, 'plan 64');
 check(ids($p['jobs'], 'control') === [], 'control.every 0 turns it off');
 exec('rm -rf ' . escapeshellarg($dir));
 
+echo "\nVariants: several nets from one generation's labels, screened, the best to the gauntlet\n";
+
+/** A variant's net, trained: VAR "base" is the generation's own train job. */
+function variant(string $dir, string $name, string $var, int $seed, array $meta = ['bestEpoch' => 3]): void
+{
+    $id = $var === 'base' ? "pc-$name-train" : "pc-$name-train-$var";
+    net($dir, $id, $seed, $meta);
+    done($dir, $id, 'train');
+}
+
+/** A variant's screen, done: its match (PAIRS points per opening, 0..2) and its endings. */
+function screen(string $dir, string $name, string $var, array $pairs, float $kqk = 0.7): void
+{
+    $id = "pc-$name-screen-$var";
+    $scores = [];
+    foreach ($pairs as $p) {
+        $scores[] = min(1, $p);
+        $scores[] = max(0, $p - 1);
+    }
+    $n = count($scores);
+    $mean = array_sum($scores) / $n;
+    $sd = sqrt(array_sum(array_map(fn($x) => ($x - $mean) ** 2, $scores)) / ($n - 1));
+    $se = $sd / sqrt($n);
+    put("$dir/results/$id/pc-out/$id/match.json", ['games' => $n, 'score' => $mean, 'se' => $se, 'z' => $se > 0 ? ($mean - 0.5) / $se : 0, 'pairs' => $pairs]);
+    foreach (['kqk', 'krk', 'kpk'] as $set) {
+        put("$dir/results/$id/pc-out/$id/endgame-$set.json", ['set' => $set, 'rows' => [['player' => 'net', 'mates' => $kqk, 'best' => 0.3, 'throws_win' => 0]]]);
+    }
+    done($dir, $id, 'screen');
+}
+
+$vspec = fn(string $name, array $extra = []) => spec($name, array_replace_recursive(['train' => ['window' => 3],
+    'variants' => ['w12' => ['train' => ['window' => 12]], 'c1' => ['train' => ['clip' => 1]], 'same' => ['train' => ['window' => 3]]],
+    'screen' => ['games' => 8, 'workers' => 4, 'sample' => 50]], $extra));
+$dir = queue([spec('g005'), $vspec('g006'), $vspec('g007')], [champion('g005', 0)]);
+net($dir, 'pc-g005-train', 5);
+trained($dir, 'g006', 6); // labels done, the base's net trained
+$labels = array_map(fn($k) => sprintf('pc-g006-label-%03d', $k), [1, 2]);
+array_map('unlink', glob("$dir/done/pc-g006-train.json"));
+$p = run($dir, 'plan 64');
+$tr = array_column(array_filter($p['jobs'] ?? [], fn($j) => $j['kind'] === 'pc-train'), null, 'id');
+check(array_keys($tr) === ['pc-g006-train', 'pc-g006-train-w12', 'pc-g006-train-c1'], 'one train job a variant, the base\'s id unchanged, a variant equal to the base left out: ' . implode(' ', array_keys($tr)));
+check(isset($tr['pc-g006-train-c1']) && str_contains($tr['pc-g006-train-c1']['cmd'], '--clip 1') && !str_contains($tr['pc-g006-train']['cmd'], '--clip'),
+    'a variant\'s setting reaches its trainer (--clip 1), and only its');
+check(isset($tr['pc-g006-train-w12']) && str_contains($tr['pc-g006-train-w12']['cmd'], 'pc-data/g006/labels-w12/*.jsonl.gz')
+    && str_contains($tr['pc-g006-train']['cmd'], 'pc-data/g006/labels/*.jsonl.gz'), 'each variant trains from its own label folder');
+check(ids($p['jobs'], 'g006-screen') === [] && ids($p['jobs'], 'g006-gauntlet') === [], 'no screen and no gauntlet before the nets are back');
+
+variant($dir, 'g006', 'base', 6);
+variant($dir, 'g006', 'w12', 7);
+$p = run($dir, 'plan 64');
+$sc = array_column(array_filter($p['jobs'] ?? [], fn($j) => ($j['stage'] ?? '') === 'screen'), null, 'id');
+check(array_keys($sc) === ['pc-g006-screen-base', 'pc-g006-screen-w12'], 'each net that came back is screened at once, before the last train is in: ' . implode(' ', array_keys($sc)));
+check(count(array_unique(seeds($p['jobs'], 'g006-screen'))) === 1, 'all screens on one seed, so their games pair opening by opening');
+check(isset($sc['pc-g006-screen-w12']) && str_contains($sc['pc-g006-screen-w12']['cmd'], 'pc-match --a "medium+net2:$HOME/pc-data/g006/net2-w12.json" --b "medium+net2:$HOME/pc-data/g006/champion.json" --games 8')
+    && in_array('pc-data/g006/net2-w12.json', array_column($sc['pc-g006-screen-w12']['send'], 'dst'), true), 'a screen plays the variant\'s own net against the champion');
+check(isset($sc['pc-g006-screen-base']) && str_contains($sc['pc-g006-screen-base']['cmd'], 'pc-endgame probe $s --players "medium+net2:$HOME/pc-data/g006/net2-base.json,medium+net2:$HOME/pc-data/g006/champion.json"')
+    && !str_contains($sc['pc-g006-screen-w12']['cmd'], ',medium+net2'), 'the endings are probed, the champion\'s in the base\'s screen only');
+check(ids($p['jobs'], 'g006-gauntlet') === [], 'no gauntlet while a train is out');
+
+variant($dir, 'g006', 'c1', 5); // champion g005's weights: no new net
+screen($dir, 'g006', 'base', [1, 1, 0, 1], 0.7);   // 0.375
+screen($dir, 'g006', 'w12', [2, 1, 1, 2], 0.9);    // 0.75
+$p = run($dir, 'plan 64');
+check(ids($p['jobs'], 'g006-screen-c1') === [], 'a variant whose net is the champion\'s gets no screen');
+$g = array_values(array_filter($p['jobs'] ?? [], fn($j) => str_contains($j['id'], 'g006-gauntlet')));
+check(count($g) === 4, 'the screens settled, the best goes to the gauntlet: four jobs');
+check($g && in_array('pc-data/g006/net2.json', array_column($g[0]['send'], 'dst'), true)
+    && preg_grep('#/results/pc-g006-train-w12/pc-out/pc-g006-train-w12/net2\.json$#', array_column($g[0]['send'], 'src')), 'and the net it plays is the winner\'s, w12');
+check(!isset(rows($dir)['g006']), 'no verdict yet');
+games($dir, 'g006', 'gauntlet', 4, 10, 7, 1, 'gauntlet');
+games($dir, 'g006', 'confirm', 4, 10, 6, 2, 'confirm');
+$p = run($dir, 'plan 64');
+$r = rows($dir)['g006'] ?? null;
+check($r !== null && $r['elected'] === true && ($r['variant'] ?? '') === 'w12' && ($r['train'] ?? '') === 'pc-g006-train-w12', 'elected as variant w12, its train job on the row: ' . ($r['why'] ?? '-'));
+check($r !== null && isset($r['variants']['base']['screen'], $r['variants']['w12']['pairs']) && !empty($r['variants']['c1']['unchanged']) && $r['variants']['w12']['endgame']['kqk']['net']['mates'] == 0.9,
+    'the row keeps every variant: screens, pairs, endings, and the one that was its champion');
+check(is_file("$dir/parliament/champion.json") && file_get_contents("$dir/parliament/champion.json") === file_get_contents("$dir/results/pc-g006-train-w12/pc-out/pc-g006-train-w12/net2.json"), 'the champion file is w12\'s net');
+check(isset($r['laneSeconds']['screen']) && $r['laneSeconds']['train'] == 180, 'lane time counts every train and screen: ' . json_encode($r['laneSeconds'] ?? null));
+$plan = json_decode((string)file_get_contents("$dir/parliament/plan.json"), true);
+$l7 = array_values(array_filter($p['jobs'] ?? [], fn($j) => str_contains($j['id'], 'g007-label')));
+check($l7 && preg_grep('#/results/pc-g006-train-w12/pc-out/pc-g006-train-w12/net2\.json$#', array_column($l7[0]['send'], 'src')), 'the next generation labels with w12\'s net');
+exec('rm -rf ' . escapeshellarg($dir));
+
+$dir = queue([spec('g005'), $vspec('g006')], [champion('g005', 0)], ['continue' => ['max' => 3]]);
+net($dir, 'pc-g005-train', 5);
+trained($dir, 'g006', 6);
+variant($dir, 'g006', 'w12', 7);
+variant($dir, 'g006', 'c1', 8);
+screen($dir, 'g006', 'base', [1, 1, 1, 1]);
+screen($dir, 'g006', 'w12', [2, 2, 1, 2]);
+screen($dir, 'g006', 'c1', [1, 1, 1, 1]);
+games($dir, 'g006', 'gauntlet', 4, 10, 7, 1, 'gauntlet');
+games($dir, 'g006', 'confirm', 4, 10, 6, 2, 'confirm');
+run($dir, 'plan 64');
+$plan = json_decode((string)file_get_contents("$dir/parliament/plan.json"), true);
+$g7 = $plan['generations'][2] ?? [];
+check(($g7['name'] ?? '') === 'g007' && ($g7['train']['window'] ?? 0) === 12 && ($g7['adopted']['variant'] ?? '') === 'w12', 'an elected variant\'s settings become the next base: g007 trains with window 12, and says so');
+for ($k = 1; $k <= 2; $k++) {
+    $id = sprintf('pc-g007-label-%03d', $k);
+    put("$dir/results/$id/pc-out/$id/shard.jsonl.gz", '');
+    done($dir, $id, 'label');
+}
+$p = run($dir, 'plan 64');
+$t7 = ids(array_filter($p['jobs'] ?? [], fn($j) => $j['kind'] === 'pc-train'), 'g007');
+check($t7 === ['pc-g007-train', 'pc-g007-train-c1', 'pc-g007-train-same'], 'w12, now the base itself, drops out; "same" (window 3) now differs from the base and trains, the old setting kept as a check: ' . implode(' ', $t7));
+exec('rm -rf ' . escapeshellarg($dir));
+
+$dir = queue([spec('g005'), $vspec('g006'), $vspec('g007')], [champion('g005', 0)]);
+net($dir, 'pc-g005-train', 5);
+trained($dir, 'g006', 6);
+variant($dir, 'g006', 'w12', 7);
+variant($dir, 'g006', 'c1', 8);
+screen($dir, 'g006', 'base', [0, 1, 0, 0]);
+screen($dir, 'g006', 'w12', [0, 0, 1, 0]);
+screen($dir, 'g006', 'c1', [0, 0, 0, 0]);
+$p = run($dir, 'plan 64');
+$r = rows($dir)['g006'] ?? null;
+check(ids($p['jobs'], 'g006-gauntlet') === [] && $r !== null && $r['elected'] === false && !empty($r['screenedOut']), 'a best screen under the floor decides the generation with no gauntlet: ' . ($r['why'] ?? '-'));
+check($r !== null && $r['games'] === 8 && $r['z'] < -1, 'its row carries the screen\'s games and score, marked screened out');
+check(count(ids($p['jobs'], 'g007-label')) === 2, 'and the next generation starts in the same pass');
+$sc = run($dir, 'scalars')['text'];
+check(str_contains($sc, 'w12') && str_contains($sc, 'c1') && str_contains($sc, '"window":12'), 'scalars lists each variant against the base');
+$js = json_decode(run($dir, 'scalars --json')['text'], true);
+$w = array_column($js ?? [], null, 'variant')['w12'] ?? null;
+check($w !== null && $w['openings'] === 4 && abs($w['diff'] - 0.0) < 1e-9 && $w['generations'] === 1, 'paired opening by opening: w12 against the base, 4 openings, no difference');
+$c = array_column($js ?? [], null, 'variant')['c1'] ?? null;
+check($c !== null && abs($c['diff'] + 0.125) < 1e-9, 'c1 a quarter point behind on one opening of four: -0.125 a game');
+exec('rm -rf ' . escapeshellarg($dir));
+
+$dir = queue([spec('g005'), $vspec('g006', ['screen' => false])], [champion('g005', 0)]);
+net($dir, 'pc-g005-train', 5);
+trained($dir, 'g006', 6, ['bestEpoch' => 4]);
+$p = run($dir, 'plan 64');
+check(count(ids($p['jobs'], 'g006-gauntlet')) === 4 && ids($p['jobs'], 'screen') === [] && ids($p['jobs'], 'train-') === [], 'screen false: one net, straight to its gauntlet, as before');
+exec('rm -rf ' . escapeshellarg($dir));
+
+$dir = queue([spec('g005'), $vspec('g006')], [champion('g005', 0)]);
+net($dir, 'pc-g005-train', 5);
+trained($dir, 'g006', 5, ['bestEpoch' => 0]);
+variant($dir, 'g006', 'w12', 5, ['bestEpoch' => 0]);
+variant($dir, 'g006', 'c1', 5);
+$p = run($dir, 'plan 64');
+$r = rows($dir)['g006'] ?? null;
+check($r !== null && !empty($r['unchanged']) && $r['z'] === null && ids($p['jobs'], 'screen') === [], 'when no variant moved, the generation is refused unplayed, as one net was');
+exec('rm -rf ' . escapeshellarg($dir));
+
+echo "\nThe teacher with the champion's net\n";
+$dir = queue([spec('g005'), spec('g006', ['label' => ['engine' => 'rust', 'teacher' => 'champion']]), spec('g007', ['label' => ['engine' => 'rust']])], [champion('g005', 0)]);
+net($dir, 'pc-g005-train', 5);
+$p = run($dir, 'plan 64');
+$l = array_values(array_filter($p['jobs'] ?? [], fn($j) => str_contains($j['id'], 'g006-label')));
+check($l && str_contains($l[0]['cmd'], 'pc-label') && str_contains($l[0]['cmd'], '--teacher-net "$HOME/pc-data/g006/champion.json"'), 'label.teacher champion: the Rust labeler is given the champion\'s net for its teacher');
+exec('rm -rf ' . escapeshellarg($dir));
+$dir = queue([spec('g005'), spec('g006', ['label' => ['engine' => 'rust']])], [champion('g005', 0)]);
+net($dir, 'pc-g005-train', 5);
+$p = run($dir, 'plan 64');
+$l = array_values(array_filter($p['jobs'] ?? [], fn($j) => str_contains($j['id'], 'g006-label')));
+check($l && !str_contains($l[0]['cmd'], '--teacher-net'), 'without it the teacher is the hand evaluation, as before');
+exec('rm -rf ' . escapeshellarg($dir));
+
 echo "\n$passes passed, $fails failed\n";
 exit($fails ? 1 : 0);

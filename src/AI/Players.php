@@ -18,6 +18,9 @@ final class Players
         'easy' => ['depth' => 1, 'margin' => 60],
         'medium' => ['depth' => 2, 'margin' => 12],
         'hard' => ['depth' => 3, 'margin' => 0],
+        // The labeler's teacher as a player: four plies, no margin (26 December 2026, to ask whether the
+        // teacher still plays better than the champion it labels for).
+        'deep' => ['depth' => 4, 'margin' => 0],
     ];
     public const STYLES = [
         'whig' => ['writValue' => 18, 'coronationBonus' => 0, 'files' => true],

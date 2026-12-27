@@ -96,7 +96,7 @@ impl Evaluator {
         let mut white = self.white(p);
         if let Some(net) = &self.net2 {
             if self.net2_eval {
-                let corr = net.raw(p, None).clamp(-2.0, 2.0);
+                let corr = net.raw(p, None).clamp(-net.clip, net.clip);
                 white += php_round(if p.side == 1 { 400.0 } else { -400.0 } * corr);
             }
         }
