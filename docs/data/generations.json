@@ -15263,7 +15263,7 @@
         "screenedOut": false,
         "variants": {
             "base": {
-                "set": {},
+                "set": [],
                 "train": "pc-g261-train",
                 "positions": 206761,
                 "bestEpoch": 2,
