@@ -14789,7 +14789,7 @@
         "screenedOut": false,
         "variants": {
             "base": {
-                "set": {},
+                "set": [],
                 "train": "pc-g260-train",
                 "positions": 209504,
                 "bestEpoch": 3,
