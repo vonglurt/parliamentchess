@@ -14307,7 +14307,7 @@
         "screenedOut": false,
         "variants": {
             "base": {
-                "set": {},
+                "set": [],
                 "train": "pc-g259-train",
                 "positions": 209786,
                 "bestEpoch": 8,
