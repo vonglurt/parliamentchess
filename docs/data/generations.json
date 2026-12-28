@@ -16684,7 +16684,7 @@
         "screenedOut": false,
         "variants": {
             "base": {
-                "set": {},
+                "set": [],
                 "train": "pc-g264-train",
                 "positions": 206256,
                 "bestEpoch": 3,
