@@ -17159,7 +17159,7 @@
         "screenedOut": false,
         "variants": {
             "base": {
-                "set": {},
+                "set": [],
                 "train": "pc-g265-train",
                 "positions": 204781,
                 "bestEpoch": 5,
