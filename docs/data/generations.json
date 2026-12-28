@@ -17125,5 +17125,480 @@
             "bosporus"
         ],
         "decided": "2026-12-28T09:57:34+00:00"
+    },
+    {
+        "name": "g265",
+        "gi": 263,
+        "games": 200,
+        "score": 0.515,
+        "se": 0.034,
+        "z": 0.44,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 98,
+            "elections": 98,
+            "crownMoves": 39,
+            "coronations": 28,
+            "promotions": 102
+        },
+        "why": "not stronger by the bar (variant w12c1)",
+        "styles": {
+            "games": 200,
+            "trades": 0.19,
+            "centre": 0.275,
+            "castle": 0.215,
+            "knights": 0.33,
+            "queen": 0.25,
+            "flank": 0.12,
+            "kingwalk": 0.145
+        },
+        "variant": "w12c1",
+        "train": "pc-g265-train-w12c1",
+        "screenedOut": false,
+        "variants": {
+            "base": {
+                "set": {},
+                "train": "pc-g265-train",
+                "positions": 204781,
+                "bestEpoch": 5,
+                "valValueMSE": 0.18537,
+                "valPolicyTop1": 0.1693,
+                "screen": {
+                    "games": 80,
+                    "score": 0.425,
+                    "se": 0.0542,
+                    "z": -1.38
+                },
+                "pairs": [
+                    2,
+                    2,
+                    2,
+                    2,
+                    4,
+                    2,
+                    3,
+                    3,
+                    1,
+                    1,
+                    0,
+                    2,
+                    0,
+                    2,
+                    0,
+                    2,
+                    2,
+                    2,
+                    2,
+                    0,
+                    0,
+                    0,
+                    2,
+                    4,
+                    0,
+                    2,
+                    2,
+                    2,
+                    4,
+                    2,
+                    4,
+                    2,
+                    0,
+                    2,
+                    2,
+                    0,
+                    2,
+                    2,
+                    0,
+                    2
+                ],
+                "endgame": {
+                    "kqk": {
+                        "net": {
+                            "mates": 0.31,
+                            "best": 0.17,
+                            "throws": 0
+                        },
+                        "champion": {
+                            "mates": 0.67,
+                            "best": 0.3,
+                            "throws": 0
+                        }
+                    },
+                    "krk": {
+                        "net": {
+                            "mates": 0.23,
+                            "best": 0.18,
+                            "throws": 0
+                        },
+                        "champion": {
+                            "mates": 0.24,
+                            "best": 0.18,
+                            "throws": 0
+                        }
+                    },
+                    "kpk": {
+                        "net": {
+                            "mates": 0.16,
+                            "best": 0.76,
+                            "throws": 0.06
+                        },
+                        "champion": {
+                            "mates": 0.52,
+                            "best": 0.74,
+                            "throws": 0.08
+                        }
+                    }
+                }
+            },
+            "w12": {
+                "set": {
+                    "window": 12
+                },
+                "train": "pc-g265-train-w12",
+                "positions": 827580,
+                "bestEpoch": 12,
+                "valValueMSE": 0.17368,
+                "valPolicyTop1": 0.2043,
+                "screen": {
+                    "games": 80,
+                    "score": 0.3625,
+                    "se": 0.0518,
+                    "z": -2.65
+                },
+                "pairs": [
+                    0,
+                    2,
+                    2,
+                    4,
+                    1,
+                    2,
+                    0,
+                    0,
+                    2,
+                    0,
+                    2,
+                    2,
+                    2,
+                    2,
+                    2,
+                    4,
+                    2,
+                    0,
+                    1,
+                    0,
+                    2,
+                    0,
+                    2,
+                    2,
+                    2,
+                    1,
+                    0,
+                    0,
+                    1,
+                    4,
+                    2,
+                    0,
+                    2,
+                    0,
+                    0,
+                    4,
+                    0,
+                    2,
+                    2,
+                    2
+                ],
+                "endgame": {
+                    "kqk": {
+                        "net": {
+                            "mates": 0.63,
+                            "best": 0.27,
+                            "throws": 0
+                        }
+                    },
+                    "krk": {
+                        "net": {
+                            "mates": 0.17,
+                            "best": 0.29,
+                            "throws": 0
+                        }
+                    },
+                    "kpk": {
+                        "net": {
+                            "mates": 0.39,
+                            "best": 0.67,
+                            "throws": 0.1
+                        }
+                    }
+                }
+            },
+            "w12c1": {
+                "set": {
+                    "window": 12,
+                    "clip": 1
+                },
+                "train": "pc-g265-train-w12c1",
+                "positions": 827580,
+                "bestEpoch": 13,
+                "valValueMSE": 0.10144,
+                "valPolicyTop1": 0.2118,
+                "screen": {
+                    "games": 80,
+                    "score": 0.5875,
+                    "se": 0.0525,
+                    "z": 1.67
+                },
+                "pairs": [
+                    4,
+                    4,
+                    4,
+                    3,
+                    4,
+                    2,
+                    4,
+                    4,
+                    2,
+                    3,
+                    2,
+                    0,
+                    0,
+                    2,
+                    4,
+                    1,
+                    0,
+                    0,
+                    3,
+                    4,
+                    0,
+                    2,
+                    2,
+                    4,
+                    2,
+                    4,
+                    0,
+                    3,
+                    3,
+                    2,
+                    2,
+                    2,
+                    2,
+                    2,
+                    3,
+                    3,
+                    2,
+                    2,
+                    2,
+                    2
+                ],
+                "endgame": {
+                    "kqk": {
+                        "net": {
+                            "mates": 0.35,
+                            "best": 0.19,
+                            "throws": 0
+                        }
+                    },
+                    "krk": {
+                        "net": {
+                            "mates": 0.09,
+                            "best": 0.23,
+                            "throws": 0
+                        }
+                    },
+                    "kpk": {
+                        "net": {
+                            "mates": 0.28,
+                            "best": 0.7,
+                            "throws": 0.1
+                        }
+                    }
+                }
+            },
+            "w24": {
+                "set": {
+                    "window": 24
+                },
+                "train": "pc-g265-train-w24",
+                "positions": 1657366,
+                "bestEpoch": 16,
+                "valValueMSE": 0.15983,
+                "valPolicyTop1": 0.2304,
+                "screen": {
+                    "games": 80,
+                    "score": 0.4313,
+                    "se": 0.0539,
+                    "z": -1.28
+                },
+                "pairs": [
+                    2,
+                    0,
+                    2,
+                    0,
+                    2,
+                    4,
+                    2,
+                    1,
+                    2,
+                    2,
+                    0,
+                    2,
+                    4,
+                    2,
+                    4,
+                    2,
+                    2,
+                    2,
+                    2,
+                    2,
+                    2,
+                    2,
+                    2,
+                    2,
+                    0,
+                    2,
+                    2,
+                    1,
+                    2,
+                    0,
+                    0,
+                    3,
+                    0,
+                    2,
+                    1,
+                    2,
+                    2,
+                    1,
+                    2,
+                    2
+                ],
+                "endgame": {
+                    "kqk": {
+                        "net": {
+                            "mates": 0.96,
+                            "best": 0.43,
+                            "throws": 0
+                        }
+                    },
+                    "krk": {
+                        "net": {
+                            "mates": 0.19,
+                            "best": 0.35,
+                            "throws": 0
+                        }
+                    },
+                    "kpk": {
+                        "net": {
+                            "mates": 0.66,
+                            "best": 0.78,
+                            "throws": 0.07
+                        }
+                    }
+                }
+            },
+            "lr3": {
+                "set": {
+                    "lr": 0.0003
+                },
+                "train": "pc-g265-train-lr3",
+                "positions": 204781,
+                "bestEpoch": 12,
+                "valValueMSE": 0.18567,
+                "valPolicyTop1": 0.1681,
+                "screen": {
+                    "games": 80,
+                    "score": 0.4562,
+                    "se": 0.0528,
+                    "z": -0.83
+                },
+                "pairs": [
+                    0,
+                    2,
+                    2,
+                    2,
+                    1,
+                    0,
+                    2,
+                    2,
+                    3,
+                    2,
+                    3,
+                    2,
+                    2,
+                    2,
+                    0,
+                    2,
+                    2,
+                    0,
+                    2,
+                    0,
+                    0,
+                    2,
+                    3,
+                    4,
+                    2,
+                    0,
+                    1,
+                    3,
+                    4,
+                    0,
+                    3,
+                    4,
+                    2,
+                    2,
+                    4,
+                    0,
+                    2,
+                    2,
+                    2,
+                    2
+                ],
+                "endgame": {
+                    "kqk": {
+                        "net": {
+                            "mates": 0.33,
+                            "best": 0.19,
+                            "throws": 0
+                        }
+                    },
+                    "krk": {
+                        "net": {
+                            "mates": 0.1,
+                            "best": 0.12,
+                            "throws": 0
+                        }
+                    },
+                    "kpk": {
+                        "net": {
+                            "mates": 0.25,
+                            "best": 0.73,
+                            "throws": 0.06
+                        }
+                    }
+                }
+            }
+        },
+        "labels": 67629,
+        "device": "NVIDIA GeForce GTX 1080 Ti",
+        "valValueMSE": 0.10144,
+        "valPolicyTop1": 0.2118,
+        "laneSeconds": {
+            "label": 6850.7,
+            "train": 7448.8,
+            "gauntlet": 874.1,
+            "screen": 1529.8
+        },
+        "wallSeconds": 8519,
+        "hosts": [
+            "whitewolf",
+            "saskatchewan",
+            "saskatchewan-2",
+            "columbia",
+            "calber",
+            "jaguaribe",
+            "boburner",
+            "bosporus"
+        ],
+        "decided": "2026-12-28T12:22:16+00:00"
     }
 ]
