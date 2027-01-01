@@ -21445,7 +21445,7 @@
         "screenedOut": false,
         "variants": {
             "base": {
-                "set": {},
+                "set": [],
                 "train": "pc-g286-train",
                 "positions": 1675628,
                 "bestEpoch": 16,
