@@ -60,6 +60,8 @@ declare(strict_types=1);
 
 const REPO = __DIR__ . '/..';
 const KINDS = ['pc-prep', 'pc-label', 'pc-train', 'pc-gauntlet'];
+/** The fields of a queue job a pass reads: jobs() keeps these and no more. */
+const JOB_KEEPS = ['id' => 1, 'kind' => 1, 'stage' => 1, 'seconds' => 1, 'ended' => 1, 'host' => 1];
 
 $dir = rtrim($argv[1] ?? '', '/');
 $verb = $argv[2] ?? 'plan';
@@ -84,8 +86,11 @@ function jobs(string $dir): array
             if (!str_starts_with($id, 'pc-')) {
                 continue;
             }
+            // Only what a pass reads of a job is kept (31 December 2026). Each job was held whole, its
+            // command with it: 15,956 jobs were 101 MB of PHP's 128, and from 28 December 17:14 every
+            // pass died fingerprinting a net (1,642 passes, three days, no generation decided).
             $j = json_decode((string)@file_get_contents($f), true) ?: ['id' => $id];
-            $out[$j['id'] ?? $id] = ['state' => $state, 'job' => $j];
+            $out[$j['id'] ?? $id] = ['state' => $state, 'job' => array_intersect_key($j, JOB_KEEPS)];
         }
     };
     foreach (['queue', 'done', 'failed', 'stopped'] as $sub) {
