@@ -21201,7 +21201,7 @@
         "screenedOut": false,
         "variants": {
             "base": {
-                "set": {},
+                "set": [],
                 "train": "pc-g285-train",
                 "positions": 1674351,
                 "bestEpoch": 16,
