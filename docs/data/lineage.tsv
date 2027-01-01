@@ -268,3 +268,4 @@ g268	200	0.4025	0.0328	-2.97	not elected: not stronger by the bar (variant w12)	
 g269	200	0.4475	0.0331	-1.58	not elected: not stronger by the bar (variant w12c1)	125	70124	4776.9	8594.7	679.2	14188	2026-12-28T23:07:38+00:00
 g270	400	0.595	0.0233	4.08	elected	206	69650	6038.1	4772.6	1949.9	273989	2027-01-01T03:16:29+00:00
 g271	0	-	-	-	not elected: unchanged: its weights are champion g270's, so it was not played	0	68519	4754	1662.3	0	2562	2027-01-01T04:02:23+00:00
+g272	0	-	-	-	not elected: unchanged: its weights are champion g270's, so it was not played	0	69811	4789.6	1668	0	2568	2027-01-01T04:50:49+00:00

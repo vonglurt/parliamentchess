@@ -19892,5 +19892,69 @@
             "calber"
         ],
         "decided": "2027-01-01T04:02:23+00:00"
+    },
+    {
+        "name": "g272",
+        "gi": 270,
+        "games": 0,
+        "score": null,
+        "se": null,
+        "z": null,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 0,
+            "elections": 0,
+            "crownMoves": 0,
+            "coronations": 0,
+            "promotions": 0
+        },
+        "why": "unchanged: its weights are champion g270's, so it was not played",
+        "unchanged": true,
+        "variant": null,
+        "train": "pc-g272-train",
+        "screenedOut": false,
+        "variants": {
+            "base": {
+                "set": {},
+                "train": "pc-g272-train",
+                "positions": 1661230,
+                "bestEpoch": 0,
+                "valValueMSE": 0.08462,
+                "valPolicyTop1": 0.2459,
+                "unchanged": "unchanged: its weights are champion g270's, so it was not played"
+            },
+            "lr3": {
+                "set": {
+                    "lr": 0.0003
+                },
+                "train": "pc-g272-train-lr3",
+                "positions": 1661230,
+                "bestEpoch": 0,
+                "valValueMSE": 0.08462,
+                "valPolicyTop1": 0.2459,
+                "unchanged": "unchanged: its weights are champion g270's, so it was not played"
+            }
+        },
+        "labels": 69811,
+        "device": "NVIDIA GeForce GTX 1070 Ti",
+        "valValueMSE": 0.08462,
+        "valPolicyTop1": 0.2459,
+        "laneSeconds": {
+            "label": 4789.6,
+            "train": 1668,
+            "gauntlet": 0,
+            "screen": 0
+        },
+        "wallSeconds": 2568,
+        "hosts": [
+            "saskatchewan",
+            "saskatchewan-2",
+            "boburner",
+            "calber",
+            "whitewolf"
+        ],
+        "decided": "2027-01-01T04:50:49+00:00"
     }
 ]
