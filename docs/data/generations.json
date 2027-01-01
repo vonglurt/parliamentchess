@@ -19956,5 +19956,70 @@
             "whitewolf"
         ],
         "decided": "2027-01-01T04:50:49+00:00"
+    },
+    {
+        "name": "g273",
+        "gi": 271,
+        "games": 0,
+        "score": null,
+        "se": null,
+        "z": null,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 0,
+            "elections": 0,
+            "crownMoves": 0,
+            "coronations": 0,
+            "promotions": 0
+        },
+        "why": "unchanged: its weights are champion g270's, so it was not played",
+        "unchanged": true,
+        "variant": null,
+        "train": "pc-g273-train",
+        "screenedOut": false,
+        "variants": {
+            "base": {
+                "set": {},
+                "train": "pc-g273-train",
+                "positions": 1661895,
+                "bestEpoch": 0,
+                "valValueMSE": 0.08426,
+                "valPolicyTop1": 0.2434,
+                "unchanged": "unchanged: its weights are champion g270's, so it was not played"
+            },
+            "lr3": {
+                "set": {
+                    "lr": 0.0003
+                },
+                "train": "pc-g273-train-lr3",
+                "positions": 1661895,
+                "bestEpoch": 0,
+                "valValueMSE": 0.08426,
+                "valPolicyTop1": 0.2434,
+                "unchanged": "unchanged: its weights are champion g270's, so it was not played"
+            }
+        },
+        "labels": 70089,
+        "device": "NVIDIA GeForce GTX 1070 Ti",
+        "valValueMSE": 0.08426,
+        "valPolicyTop1": 0.2434,
+        "laneSeconds": {
+            "label": 5352.1,
+            "train": 1671.2,
+            "gauntlet": 0,
+            "screen": 0
+        },
+        "wallSeconds": 2508,
+        "hosts": [
+            "whitewolf",
+            "calber",
+            "saskatchewan-2",
+            "boburner",
+            "saskatchewan",
+            "onega"
+        ],
+        "decided": "2027-01-01T05:36:49+00:00"
     }
 ]
