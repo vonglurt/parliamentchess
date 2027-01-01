@@ -20576,5 +20576,72 @@
             "onega"
         ],
         "decided": "2027-01-01T12:38:58+00:00"
+    },
+    {
+        "name": "g281",
+        "gi": 279,
+        "games": 0,
+        "score": null,
+        "se": null,
+        "z": null,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 0,
+            "elections": 0,
+            "crownMoves": 0,
+            "coronations": 0,
+            "promotions": 0
+        },
+        "why": "unchanged: its weights are champion g270's, so it was not played",
+        "unchanged": true,
+        "variant": null,
+        "train": "pc-g281-train",
+        "screenedOut": false,
+        "variants": {
+            "base": {
+                "set": {},
+                "train": "pc-g281-train",
+                "positions": 1668806,
+                "bestEpoch": 0,
+                "valValueMSE": 0.0912,
+                "valPolicyTop1": 0.2378,
+                "unchanged": "unchanged: its weights are champion g270's, so it was not played"
+            },
+            "lr3": {
+                "set": {
+                    "lr": 0.0003
+                },
+                "train": "pc-g281-train-lr3",
+                "positions": 1668806,
+                "bestEpoch": 0,
+                "valValueMSE": 0.0912,
+                "valPolicyTop1": 0.2378,
+                "unchanged": "unchanged: its weights are champion g270's, so it was not played"
+            }
+        },
+        "labels": 70077,
+        "device": "NVIDIA GeForce GTX 1080 Ti",
+        "valValueMSE": 0.0912,
+        "valPolicyTop1": 0.2378,
+        "laneSeconds": {
+            "label": 6217,
+            "train": 1564.4,
+            "gauntlet": 0,
+            "screen": 0
+        },
+        "wallSeconds": 1973,
+        "hosts": [
+            "bosporus",
+            "saskatchewan-2",
+            "calber",
+            "saskatchewan",
+            "boburner",
+            "jaguaribe",
+            "whitewolf",
+            "columbia"
+        ],
+        "decided": "2027-01-01T13:12:50+00:00"
     }
 ]
