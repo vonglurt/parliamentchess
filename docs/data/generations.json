@@ -20151,5 +20151,71 @@
             "whitewolf"
         ],
         "decided": "2027-01-01T07:51:16+00:00"
+    },
+    {
+        "name": "g276",
+        "gi": 274,
+        "games": 0,
+        "score": null,
+        "se": null,
+        "z": null,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 0,
+            "elections": 0,
+            "crownMoves": 0,
+            "coronations": 0,
+            "promotions": 0
+        },
+        "why": "unchanged: its weights are champion g270's, so it was not played",
+        "unchanged": true,
+        "variant": null,
+        "train": "pc-g276-train",
+        "screenedOut": false,
+        "variants": {
+            "base": {
+                "set": {},
+                "train": "pc-g276-train",
+                "positions": 1665655,
+                "bestEpoch": 0,
+                "valValueMSE": 0.08643,
+                "valPolicyTop1": 0.2419,
+                "unchanged": "unchanged: its weights are champion g270's, so it was not played"
+            },
+            "lr3": {
+                "set": {
+                    "lr": 0.0003
+                },
+                "train": "pc-g276-train-lr3",
+                "positions": 1665655,
+                "bestEpoch": 0,
+                "valValueMSE": 0.08643,
+                "valPolicyTop1": 0.2419,
+                "unchanged": "unchanged: its weights are champion g270's, so it was not played"
+            }
+        },
+        "labels": 69807,
+        "device": "NVIDIA GeForce GTX 1080",
+        "valValueMSE": 0.08643,
+        "valPolicyTop1": 0.2419,
+        "laneSeconds": {
+            "label": 7788.3,
+            "train": 1550.8,
+            "gauntlet": 0,
+            "screen": 0
+        },
+        "wallSeconds": 2648,
+        "hosts": [
+            "saskatchewan-2",
+            "saskatchewan",
+            "jaguaribe",
+            "calber",
+            "whitewolf",
+            "bosporus",
+            "columbia"
+        ],
+        "decided": "2027-01-01T08:37:55+00:00"
     }
 ]
