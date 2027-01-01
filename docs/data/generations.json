@@ -20217,5 +20217,71 @@
             "columbia"
         ],
         "decided": "2027-01-01T08:37:55+00:00"
+    },
+    {
+        "name": "g277",
+        "gi": 275,
+        "games": 0,
+        "score": null,
+        "se": null,
+        "z": null,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 0,
+            "elections": 0,
+            "crownMoves": 0,
+            "coronations": 0,
+            "promotions": 0
+        },
+        "why": "unchanged: its weights are champion g270's, so it was not played",
+        "unchanged": true,
+        "variant": null,
+        "train": "pc-g277-train",
+        "screenedOut": false,
+        "variants": {
+            "base": {
+                "set": {},
+                "train": "pc-g277-train",
+                "positions": 1665103,
+                "bestEpoch": 0,
+                "valValueMSE": 0.08783,
+                "valPolicyTop1": 0.2395,
+                "unchanged": "unchanged: its weights are champion g270's, so it was not played"
+            },
+            "lr3": {
+                "set": {
+                    "lr": 0.0003
+                },
+                "train": "pc-g277-train-lr3",
+                "positions": 1665103,
+                "bestEpoch": 0,
+                "valValueMSE": 0.08783,
+                "valPolicyTop1": 0.2395,
+                "unchanged": "unchanged: its weights are champion g270's, so it was not played"
+            }
+        },
+        "labels": 69753,
+        "device": "NVIDIA GeForce GTX 1070 Ti",
+        "valValueMSE": 0.08783,
+        "valPolicyTop1": 0.2395,
+        "laneSeconds": {
+            "label": 6692.3,
+            "train": 1681.3,
+            "gauntlet": 0,
+            "screen": 0
+        },
+        "wallSeconds": 2425,
+        "hosts": [
+            "boburner",
+            "columbia",
+            "saskatchewan-2",
+            "jaguaribe",
+            "bosporus",
+            "saskatchewan",
+            "calber"
+        ],
+        "decided": "2027-01-01T09:21:06+00:00"
     }
 ]
