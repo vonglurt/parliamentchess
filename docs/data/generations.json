@@ -20419,5 +20419,162 @@
             "onega"
         ],
         "decided": "2027-01-01T10:48:18+00:00"
+    },
+    {
+        "name": "g280",
+        "gi": 278,
+        "games": 200,
+        "score": 0.5525,
+        "se": 0.0331,
+        "z": 1.58,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 95,
+            "elections": 95,
+            "crownMoves": 41,
+            "coronations": 24,
+            "promotions": 95
+        },
+        "why": "not stronger by the bar (variant lr3)",
+        "control": {
+            "games": 200,
+            "score": 0.48,
+            "se": 0.0338,
+            "z": -0.59,
+            "of": "g270",
+            "jobs": 25,
+            "what": "champion g270 against itself: the noise of one gauntlet"
+        },
+        "styles": {
+            "games": 200,
+            "trades": 0.23,
+            "centre": 0.215,
+            "castle": 0.245,
+            "knights": 0.33,
+            "queen": 0.355,
+            "flank": 0.19,
+            "kingwalk": 0.12
+        },
+        "variant": "lr3",
+        "train": "pc-g280-train-lr3",
+        "screenedOut": false,
+        "variants": {
+            "base": {
+                "set": {},
+                "train": "pc-g280-train",
+                "positions": 1667754,
+                "bestEpoch": 0,
+                "valValueMSE": 0.08978,
+                "valPolicyTop1": 0.2387,
+                "unchanged": "unchanged: its weights are champion g270's, so it was not played"
+            },
+            "lr3": {
+                "set": {
+                    "lr": 0.0003
+                },
+                "train": "pc-g280-train-lr3",
+                "positions": 1667754,
+                "bestEpoch": 15,
+                "valValueMSE": 0.09122,
+                "valPolicyTop1": 0.2441,
+                "screen": {
+                    "games": 80,
+                    "score": 0.5625,
+                    "se": 0.0529,
+                    "z": 1.18
+                },
+                "pairs": [
+                    4,
+                    1,
+                    4,
+                    2,
+                    2,
+                    0,
+                    1,
+                    2,
+                    2,
+                    2,
+                    2,
+                    2,
+                    4,
+                    0,
+                    4,
+                    0,
+                    2,
+                    2,
+                    2,
+                    2,
+                    2,
+                    4,
+                    4,
+                    4,
+                    4,
+                    4,
+                    2,
+                    2,
+                    1,
+                    3,
+                    2,
+                    3,
+                    2,
+                    4,
+                    2,
+                    1,
+                    2,
+                    2,
+                    0,
+                    2
+                ],
+                "endgame": {
+                    "kqk": {
+                        "net": {
+                            "mates": 0.96,
+                            "best": 0.24,
+                            "throws": 0
+                        }
+                    },
+                    "krk": {
+                        "net": {
+                            "mates": 0.12,
+                            "best": 0.13,
+                            "throws": 0
+                        }
+                    },
+                    "kpk": {
+                        "net": {
+                            "mates": 0.74,
+                            "best": 0.75,
+                            "throws": 0.04
+                        }
+                    }
+                }
+            }
+        },
+        "labels": 69891,
+        "device": "NVIDIA GeForce GTX 1070 Ti",
+        "valValueMSE": 0.09122,
+        "valPolicyTop1": 0.2441,
+        "laneSeconds": {
+            "label": 6351.3,
+            "train": 4808.9,
+            "gauntlet": 939.8,
+            "screen": 230.9,
+            "control": 1217.5
+        },
+        "wallSeconds": 6368,
+        "hosts": [
+            "saskatchewan-2",
+            "columbia",
+            "saskatchewan",
+            "boburner",
+            "calber",
+            "whitewolf",
+            "jaguaribe",
+            "bosporus",
+            "onega"
+        ],
+        "decided": "2027-01-01T12:38:58+00:00"
     }
 ]
