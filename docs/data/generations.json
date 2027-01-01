@@ -20084,5 +20084,72 @@
             "onega"
         ],
         "decided": "2027-01-01T07:06:32+00:00"
+    },
+    {
+        "name": "g275",
+        "gi": 273,
+        "games": 0,
+        "score": null,
+        "se": null,
+        "z": null,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 0,
+            "elections": 0,
+            "crownMoves": 0,
+            "coronations": 0,
+            "promotions": 0
+        },
+        "why": "unchanged: its weights are champion g270's, so it was not played",
+        "unchanged": true,
+        "variant": null,
+        "train": "pc-g275-train",
+        "screenedOut": false,
+        "variants": {
+            "base": {
+                "set": {},
+                "train": "pc-g275-train",
+                "positions": 1665255,
+                "bestEpoch": 0,
+                "valValueMSE": 0.08617,
+                "valPolicyTop1": 0.242,
+                "unchanged": "unchanged: its weights are champion g270's, so it was not played"
+            },
+            "lr3": {
+                "set": {
+                    "lr": 0.0003
+                },
+                "train": "pc-g275-train-lr3",
+                "positions": 1665255,
+                "bestEpoch": 0,
+                "valValueMSE": 0.08617,
+                "valPolicyTop1": 0.242,
+                "unchanged": "unchanged: its weights are champion g270's, so it was not played"
+            }
+        },
+        "labels": 69909,
+        "device": "NVIDIA GeForce GTX 1080 Ti",
+        "valValueMSE": 0.08617,
+        "valPolicyTop1": 0.242,
+        "laneSeconds": {
+            "label": 9146.6,
+            "train": 1355.8,
+            "gauntlet": 0,
+            "screen": 0
+        },
+        "wallSeconds": 2553,
+        "hosts": [
+            "jaguaribe",
+            "bosporus",
+            "onega",
+            "calber",
+            "columbia",
+            "saskatchewan",
+            "saskatchewan-2",
+            "whitewolf"
+        ],
+        "decided": "2027-01-01T07:51:16+00:00"
     }
 ]
