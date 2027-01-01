@@ -283,3 +283,4 @@ g283	200	0.56	0.0322	1.86	not elected: not stronger by the bar (variant lr3)	94	
 g284	200	0.54	0.0326	1.23	not elected: not stronger by the bar (variant lr3)	69	72074	6962.4	4106.9	1304	6566	2027-01-01T18:39:25+00:00
 g285	200	0.5375	0.0334	1.12	not elected: not stronger by the bar (variant base)	111	70382	7146.7	6828.4	1126.8	6738	2027-01-01T20:33:18+00:00
 g286	400	0.5825	0.0233	3.55	elected	190	70381	7950.9	5411.4	1953.2	6110	2027-01-01T22:20:37+00:00
+g287	0	-	-	-	not elected: unchanged: its weights are champion g286's, so it was not played	0	69324	6842.8	1604.4	0	2326	2027-01-01T23:00:39+00:00

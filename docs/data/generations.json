@@ -21643,5 +21643,73 @@
             "columbia"
         ],
         "decided": "2027-01-01T22:20:37+00:00"
+    },
+    {
+        "name": "g287",
+        "gi": 285,
+        "games": 0,
+        "score": null,
+        "se": null,
+        "z": null,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 0,
+            "elections": 0,
+            "crownMoves": 0,
+            "coronations": 0,
+            "promotions": 0
+        },
+        "why": "unchanged: its weights are champion g286's, so it was not played",
+        "unchanged": true,
+        "variant": null,
+        "train": "pc-g287-train",
+        "screenedOut": false,
+        "variants": {
+            "base": {
+                "set": {},
+                "train": "pc-g287-train",
+                "positions": 1677273,
+                "bestEpoch": 0,
+                "valValueMSE": 0.08384,
+                "valPolicyTop1": 0.2552,
+                "unchanged": "unchanged: its weights are champion g286's, so it was not played"
+            },
+            "lr3": {
+                "set": {
+                    "lr": 0.0003
+                },
+                "train": "pc-g287-train-lr3",
+                "positions": 1677273,
+                "bestEpoch": 0,
+                "valValueMSE": 0.08384,
+                "valPolicyTop1": 0.2552,
+                "unchanged": "unchanged: its weights are champion g286's, so it was not played"
+            }
+        },
+        "labels": 69324,
+        "device": "NVIDIA GeForce GTX 1080 Ti",
+        "valValueMSE": 0.08384,
+        "valPolicyTop1": 0.2552,
+        "laneSeconds": {
+            "label": 6842.8,
+            "train": 1604.4,
+            "gauntlet": 0,
+            "screen": 0
+        },
+        "wallSeconds": 2326,
+        "hosts": [
+            "saskatchewan",
+            "boburner",
+            "saskatchewan-2",
+            "bosporus",
+            "whitewolf",
+            "calber",
+            "jaguaribe",
+            "onega",
+            "columbia"
+        ],
+        "decided": "2027-01-01T23:00:39+00:00"
     }
 ]
