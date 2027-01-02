@@ -22190,5 +22190,70 @@
             "calber"
         ],
         "decided": "2027-01-02T04:18:39+00:00"
+    },
+    {
+        "name": "g295",
+        "gi": 293,
+        "games": 0,
+        "score": null,
+        "se": null,
+        "z": null,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 0,
+            "elections": 0,
+            "crownMoves": 0,
+            "coronations": 0,
+            "promotions": 0
+        },
+        "why": "unchanged: its weights are champion g286's, so it was not played",
+        "unchanged": true,
+        "variant": null,
+        "train": "pc-g295-train",
+        "screenedOut": false,
+        "variants": {
+            "base": {
+                "set": {},
+                "train": "pc-g295-train",
+                "positions": 1684390,
+                "bestEpoch": 0,
+                "valValueMSE": 0.08938,
+                "valPolicyTop1": 0.2524,
+                "unchanged": "unchanged: its weights are champion g286's, so it was not played"
+            },
+            "lr3": {
+                "set": {
+                    "lr": 0.0003
+                },
+                "train": "pc-g295-train-lr3",
+                "positions": 1684390,
+                "bestEpoch": 0,
+                "valValueMSE": 0.08938,
+                "valPolicyTop1": 0.2524,
+                "unchanged": "unchanged: its weights are champion g286's, so it was not played"
+            }
+        },
+        "labels": 71336,
+        "device": "NVIDIA GeForce GTX 1070 Ti",
+        "valValueMSE": 0.08938,
+        "valPolicyTop1": 0.2524,
+        "laneSeconds": {
+            "label": 6167.6,
+            "train": 1699.9,
+            "gauntlet": 0,
+            "screen": 0
+        },
+        "wallSeconds": 2890,
+        "hosts": [
+            "boburner",
+            "saskatchewan-2",
+            "saskatchewan",
+            "onega",
+            "calber",
+            "whitewolf"
+        ],
+        "decided": "2027-01-02T05:09:28+00:00"
     }
 ]
