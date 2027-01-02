@@ -23005,7 +23005,7 @@
         "screenedOut": false,
         "variants": {
             "base": {
-                "set": {},
+                "set": [],
                 "train": "pc-g303-train",
                 "positions": 1689500,
                 "bestEpoch": 0,
