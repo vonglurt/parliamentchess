@@ -22123,5 +22123,72 @@
             "onega"
         ],
         "decided": "2027-01-02T03:27:24+00:00"
+    },
+    {
+        "name": "g294",
+        "gi": 292,
+        "games": 0,
+        "score": null,
+        "se": null,
+        "z": null,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 0,
+            "elections": 0,
+            "crownMoves": 0,
+            "coronations": 0,
+            "promotions": 0
+        },
+        "why": "unchanged: its weights are champion g286's, so it was not played",
+        "unchanged": true,
+        "variant": null,
+        "train": "pc-g294-train",
+        "screenedOut": false,
+        "variants": {
+            "base": {
+                "set": {},
+                "train": "pc-g294-train",
+                "positions": 1681573,
+                "bestEpoch": 0,
+                "valValueMSE": 0.08853,
+                "valPolicyTop1": 0.2495,
+                "unchanged": "unchanged: its weights are champion g286's, so it was not played"
+            },
+            "lr3": {
+                "set": {
+                    "lr": 0.0003
+                },
+                "train": "pc-g294-train-lr3",
+                "positions": 1681573,
+                "bestEpoch": 0,
+                "valValueMSE": 0.08853,
+                "valPolicyTop1": 0.2495,
+                "unchanged": "unchanged: its weights are champion g286's, so it was not played"
+            }
+        },
+        "labels": 71126,
+        "device": "NVIDIA GeForce GTX 1070 Ti",
+        "valValueMSE": 0.08853,
+        "valPolicyTop1": 0.2495,
+        "laneSeconds": {
+            "label": 6410.3,
+            "train": 1689.1,
+            "gauntlet": 0,
+            "screen": 0
+        },
+        "wallSeconds": 2384,
+        "hosts": [
+            "saskatchewan-2",
+            "saskatchewan",
+            "boburner",
+            "columbia",
+            "jaguaribe",
+            "whitewolf",
+            "onega",
+            "calber"
+        ],
+        "decided": "2027-01-02T04:18:39+00:00"
     }
 ]
