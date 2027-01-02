@@ -22215,7 +22215,7 @@
         "screenedOut": false,
         "variants": {
             "base": {
-                "set": {},
+                "set": [],
                 "train": "pc-g295-train",
                 "positions": 1684390,
                 "bestEpoch": 0,
