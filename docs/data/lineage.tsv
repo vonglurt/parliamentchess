@@ -298,3 +298,4 @@ g298	0	-	-	-	not elected: unchanged: its weights are champion g286's, so it was 
 g299	0	-	-	-	not elected: unchanged: its weights are champion g286's, so it was not played	0	70896	7096.8	1501.4	0	2583	2027-01-02T08:07:07+00:00
 g300	200	0.535	0.0341	1.03	not elected: not stronger by the bar (variant lr3)	79	70199	8857.1	2244.7	1207.4	4782	2027-01-02T09:29:39+00:00
 g301	200	0.5	0.0331	0	not elected: not stronger by the bar (variant lr3)	89	71585	7015.3	1940.7	1237.9	3588	2027-01-02T10:30:09+00:00
+g302	200	0.5075	0.0326	0.23	not elected: not stronger by the bar (variant lr3)	96	71451	6857.6	2644.7	880.2	4722	2027-01-02T11:50:11+00:00
