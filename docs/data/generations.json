@@ -23299,7 +23299,7 @@
         "screenedOut": false,
         "variants": {
             "base": {
-                "set": {},
+                "set": [],
                 "train": "pc-g305-train",
                 "positions": 1690600,
                 "bestEpoch": 0,
