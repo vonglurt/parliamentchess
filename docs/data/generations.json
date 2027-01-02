@@ -22478,7 +22478,7 @@
         "screenedOut": false,
         "variants": {
             "base": {
-                "set": {},
+                "set": [],
                 "train": "pc-g299-train",
                 "positions": 1684644,
                 "bestEpoch": 0,
