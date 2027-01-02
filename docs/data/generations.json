@@ -23152,7 +23152,7 @@
         "screenedOut": false,
         "variants": {
             "base": {
-                "set": {},
+                "set": [],
                 "train": "pc-g304-train",
                 "positions": 1690402,
                 "bestEpoch": 0,
