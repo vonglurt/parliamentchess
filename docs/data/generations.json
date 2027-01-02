@@ -22280,7 +22280,7 @@
         "screenedOut": false,
         "variants": {
             "base": {
-                "set": {},
+                "set": [],
                 "train": "pc-g296-train",
                 "positions": 1684158,
                 "bestEpoch": 0,
