@@ -21846,5 +21846,82 @@
             "bosporus"
         ],
         "decided": "2027-01-02T00:24:01+00:00"
+    },
+    {
+        "name": "g290",
+        "gi": 288,
+        "games": 0,
+        "score": null,
+        "se": null,
+        "z": null,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 0,
+            "elections": 0,
+            "crownMoves": 0,
+            "coronations": 0,
+            "promotions": 0
+        },
+        "why": "unchanged: its weights are champion g286's, so it was not played",
+        "unchanged": true,
+        "control": {
+            "games": 200,
+            "score": 0.5225,
+            "se": 0.0337,
+            "z": 0.67,
+            "of": "g286",
+            "jobs": 25,
+            "what": "champion g286 against itself: the noise of one gauntlet"
+        },
+        "variant": null,
+        "train": "pc-g290-train",
+        "screenedOut": false,
+        "variants": {
+            "base": {
+                "set": {},
+                "train": "pc-g290-train",
+                "positions": 1680427,
+                "bestEpoch": 0,
+                "valValueMSE": 0.08644,
+                "valPolicyTop1": 0.2545,
+                "unchanged": "unchanged: its weights are champion g286's, so it was not played"
+            },
+            "lr3": {
+                "set": {
+                    "lr": 0.0003
+                },
+                "train": "pc-g290-train-lr3",
+                "positions": 1680427,
+                "bestEpoch": 0,
+                "valValueMSE": 0.08644,
+                "valPolicyTop1": 0.2545,
+                "unchanged": "unchanged: its weights are champion g286's, so it was not played"
+            }
+        },
+        "labels": 70018,
+        "device": "NVIDIA GeForce GTX 1070 Ti",
+        "valValueMSE": 0.08644,
+        "valPolicyTop1": 0.2545,
+        "laneSeconds": {
+            "label": 6404.5,
+            "train": 1615.5,
+            "gauntlet": 0,
+            "screen": 0,
+            "control": 1239.6
+        },
+        "wallSeconds": 2090,
+        "hosts": [
+            "saskatchewan-2",
+            "saskatchewan",
+            "boburner",
+            "calber",
+            "jaguaribe",
+            "whitewolf",
+            "onega",
+            "columbia"
+        ],
+        "decided": "2027-01-02T01:01:30+00:00"
     }
 ]
