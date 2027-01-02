@@ -21779,5 +21779,72 @@
             "onega"
         ],
         "decided": "2027-01-01T23:44:24+00:00"
+    },
+    {
+        "name": "g289",
+        "gi": 287,
+        "games": 0,
+        "score": null,
+        "se": null,
+        "z": null,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 0,
+            "elections": 0,
+            "crownMoves": 0,
+            "coronations": 0,
+            "promotions": 0
+        },
+        "why": "unchanged: its weights are champion g286's, so it was not played",
+        "unchanged": true,
+        "variant": null,
+        "train": "pc-g289-train",
+        "screenedOut": false,
+        "variants": {
+            "base": {
+                "set": {},
+                "train": "pc-g289-train",
+                "positions": 1679316,
+                "bestEpoch": 0,
+                "valValueMSE": 0.08624,
+                "valPolicyTop1": 0.2548,
+                "unchanged": "unchanged: its weights are champion g286's, so it was not played"
+            },
+            "lr3": {
+                "set": {
+                    "lr": 0.0003
+                },
+                "train": "pc-g289-train-lr3",
+                "positions": 1679316,
+                "bestEpoch": 0,
+                "valValueMSE": 0.08624,
+                "valPolicyTop1": 0.2548,
+                "unchanged": "unchanged: its weights are champion g286's, so it was not played"
+            }
+        },
+        "labels": 69452,
+        "device": "NVIDIA GeForce GTX 1070 Ti",
+        "valValueMSE": 0.08624,
+        "valPolicyTop1": 0.2548,
+        "laneSeconds": {
+            "label": 6400.9,
+            "train": 1698.3,
+            "gauntlet": 0,
+            "screen": 0
+        },
+        "wallSeconds": 2319,
+        "hosts": [
+            "whitewolf",
+            "calber",
+            "boburner",
+            "saskatchewan-2",
+            "jaguaribe",
+            "columbia",
+            "saskatchewan",
+            "bosporus"
+        ],
+        "decided": "2027-01-02T00:24:01+00:00"
     }
 ]
