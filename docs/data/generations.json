@@ -22859,7 +22859,7 @@
         "screenedOut": false,
         "variants": {
             "base": {
-                "set": {},
+                "set": [],
                 "train": "pc-g302-train",
                 "positions": 1687666,
                 "bestEpoch": 0,
