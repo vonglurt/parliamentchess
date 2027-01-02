@@ -23118,5 +23118,152 @@
             "whitewolf"
         ],
         "decided": "2027-01-02T13:16:09+00:00"
+    },
+    {
+        "name": "g304",
+        "gi": 302,
+        "games": 200,
+        "score": 0.545,
+        "se": 0.0325,
+        "z": 1.38,
+        "bar": 2,
+        "elected": false,
+        "minElections": 1,
+        "politics": {
+            "writs": 106,
+            "elections": 106,
+            "crownMoves": 58,
+            "coronations": 35,
+            "promotions": 78
+        },
+        "why": "not stronger by the bar (variant lr3)",
+        "styles": {
+            "games": 200,
+            "trades": 0.215,
+            "centre": 0.215,
+            "castle": 0.185,
+            "knights": 0.345,
+            "queen": 0.275,
+            "flank": 0.155,
+            "kingwalk": 0.145
+        },
+        "variant": "lr3",
+        "train": "pc-g304-train-lr3",
+        "screenedOut": false,
+        "variants": {
+            "base": {
+                "set": {},
+                "train": "pc-g304-train",
+                "positions": 1690402,
+                "bestEpoch": 0,
+                "valValueMSE": 0.09338,
+                "valPolicyTop1": 0.2476,
+                "unchanged": "unchanged: its weights are champion g286's, so it was not played"
+            },
+            "lr3": {
+                "set": {
+                    "lr": 0.0003
+                },
+                "train": "pc-g304-train-lr3",
+                "positions": 1690402,
+                "bestEpoch": 5,
+                "valValueMSE": 0.09161,
+                "valPolicyTop1": 0.2473,
+                "screen": {
+                    "games": 80,
+                    "score": 0.55,
+                    "se": 0.0531,
+                    "z": 0.94
+                },
+                "pairs": [
+                    0,
+                    2,
+                    2,
+                    2,
+                    2,
+                    2,
+                    2,
+                    2,
+                    2,
+                    3,
+                    2,
+                    0,
+                    2,
+                    2,
+                    4,
+                    1,
+                    4,
+                    4,
+                    3,
+                    2,
+                    0,
+                    2,
+                    2,
+                    2,
+                    0,
+                    4,
+                    3,
+                    2,
+                    2,
+                    4,
+                    4,
+                    1,
+                    0,
+                    3,
+                    2,
+                    4,
+                    1,
+                    4,
+                    2,
+                    3
+                ],
+                "endgame": {
+                    "kqk": {
+                        "net": {
+                            "mates": 0.99,
+                            "best": 0.37,
+                            "throws": 0
+                        }
+                    },
+                    "krk": {
+                        "net": {
+                            "mates": 0.46,
+                            "best": 0.24,
+                            "throws": 0
+                        }
+                    },
+                    "kpk": {
+                        "net": {
+                            "mates": 0.77,
+                            "best": 0.82,
+                            "throws": 0.05
+                        }
+                    }
+                }
+            }
+        },
+        "labels": 70793,
+        "device": "NVIDIA GeForce GTX 1080",
+        "valValueMSE": 0.09161,
+        "valPolicyTop1": 0.2473,
+        "laneSeconds": {
+            "label": 6632,
+            "train": 2789.3,
+            "gauntlet": 1142.5,
+            "screen": 231.2
+        },
+        "wallSeconds": 4697,
+        "hosts": [
+            "saskatchewan-2",
+            "bosporus",
+            "calber",
+            "saskatchewan",
+            "boburner",
+            "onega",
+            "whitewolf",
+            "columbia",
+            "jaguaribe"
+        ],
+        "decided": "2027-01-02T14:38:11+00:00"
     }
 ]
