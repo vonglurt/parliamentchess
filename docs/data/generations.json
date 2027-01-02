@@ -22712,7 +22712,7 @@
         "screenedOut": false,
         "variants": {
             "base": {
-                "set": {},
+                "set": [],
                 "train": "pc-g301-train",
                 "positions": 1686868,
                 "bestEpoch": 0,
